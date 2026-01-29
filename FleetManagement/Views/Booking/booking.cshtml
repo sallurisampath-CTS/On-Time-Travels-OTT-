@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Booking | Fleet Management System</title>
+    <title>New Booking | On Time Travels</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -17,15 +17,15 @@
     <style>
 
         .booking-main {
-            min-height: calc(100vh - 80px); /* Fill screen height below header */
-            background: linear-gradient(135deg, #f0f0f5 0%, #e6f7ff 100%); /* Light gradient background */
+            min-height: calc(100vh - 80px);
+            background: linear-gradient(135deg, #f0f0f5 0%, #e6f7ff 100%);
             padding: 50px 0;
         }
 
         .booking-card {
             border: none;
             border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); /* Stronger shadow */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
             overflow: hidden;
             background-color: white;
         }
@@ -40,12 +40,12 @@
             z-index: 1;
         }
 
-            .card-header-booking h2 {
-                font-weight: 700;
-            }
+        .card-header-booking h2 {
+            font-weight: 700;
+        }
 
         .input-group-text-custom {
-            background-color: #f0f8ff; /* Very light blue icon background */
+            background-color: #f0f8ff;
             color: black;
             border: 1px solid #d0e8f8;
             border-right: none;
@@ -56,18 +56,18 @@
         }
 
         .booking-btn {
-            background-color: #62228f; /* Green/Teal accent */
+            background-color: #62228f;
             border-color: #9646ce;
             font-size: 1.1rem;
             padding: 12px;
             transition: transform 0.2s;
         }
 
-            .booking-btn:hover {
-                background-color: #62228f;
-                border-color: #62228f;
-                transform: translateY(-2px);
-            }
+        .booking-btn:hover {
+            background-color: #62228f;
+            border-color: #62228f;
+            transform: translateY(-2px);
+        }
     </style>
 </head>
 <body>
@@ -76,7 +76,7 @@
         <div class="container d-flex justify-content-between align-items-center">
             <div>
                 <h1 class="h3 mb-1">
-                    <i class="fas fa-th-large me-2" style="color: #e3d5ed;"></i> Customer Portal
+                    <i class="fas fa-th-large me-2" style="color: #e6e6fa;"></i> Customer Portal
                 </h1>
                 <p class="text-muted mb-0 small">Welcome, <span class="fw-bold">@ViewBag.UserFullName</span></p>
             </div>
@@ -94,6 +94,17 @@
 
     <main class="booking-main d-flex justify-content-center align-items-center">
         <div class="container">
+            
+            @* SHOW ERROR MESSAGE IF ANY *@
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Error:</strong> @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            
             <div class="row justify-content-center">
                 <div class="col-lg-7 col-md-9">
 
@@ -162,7 +173,12 @@
                                             <span class="input-group-text input-group-text-custom">
                                                 <i class="fas fa-calendar-alt"></i>
                                             </span>
-                                            <input type="date" class="form-control form-control-lg" name="start_date" id="trip-start" required>
+                                            <input type="date" 
+                                                   class="form-control form-control-lg" 
+                                                   name="start_date" 
+                                                   id="trip-start" 
+                                                   min="@DateTime.Now.ToString("yyyy-MM-dd")" 
+                                                   required>
                                         </div>
                                     </div>
 
@@ -172,7 +188,12 @@
                                             <span class="input-group-text input-group-text-custom">
                                                 <i class="fas fa-calendar-alt"></i>
                                             </span>
-                                            <input type="date" class="form-control form-control-lg" name="end_date" id="trip-end" required>
+                                            <input type="date" 
+                                                   class="form-control form-control-lg" 
+                                                   name="end_date" 
+                                                   id="trip-end" 
+                                                   min="@DateTime.Now.ToString("yyyy-MM-dd")" 
+                                                   required>
                                         </div>
                                     </div>
                                 </div>
@@ -196,45 +217,67 @@
         </div>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // ✅ Prevent selecting past dates and validate date range
         document.addEventListener('DOMContentLoaded', function() {
-        const form = document.getElementById('bookingForm');
-        const startDateInput = document.getElementById('trip-start');
-        const endDateInput = document.getElementById('trip-end');
-
-        // --- 1. DISABLE PAST DATES ON LOAD ---
-        // Get today's date in YYYY-MM-DD format
-        const today = new Date().toISOString().split('T')[0];
-
-        // Set the minimum selectable date to today for both inputs
-        startDateInput.setAttribute('min', today);
-        endDateInput.setAttribute('min', today);
-
-        // --- 2. DYNAMICALLY UPDATE END DATE MINIMUM ---
-        // When the user chooses a start date, the end date cannot be before it
-        startDateInput.addEventListener('change', function() {
-            if (startDateInput.value) {
-                endDateInput.setAttribute('min', startDateInput.value);
-
-                // If current end date is now before the new start date, clear it
-                if (endDateInput.value && endDateInput.value < startDateInput.value) {
-                    endDateInput.value = "";
+            const startDateInput = document.getElementById('trip-start');
+            const endDateInput = document.getElementById('trip-end');
+            
+            // Set minimum date to today for both inputs
+            const today = new Date().toISOString().split('T')[0];
+            startDateInput.setAttribute('min', today);
+            endDateInput.setAttribute('min', today);
+            
+            // When start date changes, update end date minimum
+            startDateInput.addEventListener('change', function() {
+                const startDate = this.value;
+                if (startDate) {
+                    // End date must be same as or after start date
+                    endDateInput.setAttribute('min', startDate);
+                    
+                    // If end date is before start date, reset it
+                    if (endDateInput.value && endDateInput.value < startDate) {
+                        endDateInput.value = '';
+                    }
                 }
-            }
-        });
-
-        // --- 3. FORM VALIDATION ---
-        document.getElementById('bookingForm').addEventListener('submit', function(e) {
-            const source = document.getElementById('trip-source').value;
-            const dest = document.getElementById('trip-destination').value;
-
-            if (source === dest) {
-                e.preventDefault();
-                alert("Source and Destination cannot be the same city.");
-            }
-        });
+            });
+            
+            // Validate before form submission
+            document.getElementById('bookingForm').addEventListener('submit', function(e) {
+                const startDate = new Date(startDateInput.value);
+                const endDate = new Date(endDateInput.value);
+                const now = new Date();
+                now.setHours(0, 0, 0, 0); // Reset time to start of day
+                
+                // Check if start date is in the past
+                if (startDate < now) {
+                    e.preventDefault();
+                    alert('❌ Start date cannot be in the past. Please select today or a future date.');
+                    startDateInput.focus();
+                    return false;
+                }
+                
+                // Check if end date is before start date
+                if (endDate < startDate) {
+                    e.preventDefault();
+                    alert('❌ End date cannot be before start date. Please select a valid date range.');
+                    endDateInput.focus();
+                    return false;
+                }
+                
+                // Check if source and destination are the same
+                const source = document.getElementById('trip-source').value.trim();
+                const destination = document.getElementById('trip-destination').value.trim();
+                
+                if (source.toLowerCase() === destination.toLowerCase()) {
+                    e.preventDefault();
+                    alert('❌ Source and destination cannot be the same. Please enter different locations.');
+                    document.getElementById('trip-destination').focus();
+                    return false;
+                }
+            });
         });
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -63,7 +63,7 @@ namespace FleetManagement.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("DriverID")
+                    b.Property<int?>("DriverID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("EndDate")
@@ -95,6 +95,44 @@ namespace FleetManagement.Migrations
                     b.HasIndex("VehicleID");
 
                     b.ToTable("Bookings");
+                });
+
+            modelBuilder.Entity("FleetManagement.Models.ContactMessage", b =>
+                {
+                    b.Property<int>("MessageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MessageId"));
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Subject")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("MessageId");
+
+                    b.ToTable("ContactMessages");
                 });
 
             modelBuilder.Entity("FleetManagement.Models.Customer", b =>
@@ -159,6 +197,12 @@ namespace FleetManagement.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FuelLogID"));
 
+                    b.Property<int?>("BookingID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DriverID")
+                        .HasColumnType("int");
+
                     b.Property<double>("Kilometers")
                         .HasColumnType("float");
 
@@ -175,6 +219,10 @@ namespace FleetManagement.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("FuelLogID");
+
+                    b.HasIndex("BookingID");
+
+                    b.HasIndex("DriverID");
 
                     b.HasIndex("VehicleID");
 
@@ -293,26 +341,60 @@ namespace FleetManagement.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MaintenanceRequestID"));
 
-                    b.Property<string>("Description")
-                        .IsRequired()
+                    b.Property<decimal?>("ActualCost")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("CompletedBy")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("DriverID")
+                    b.Property<DateTime?>("CompletionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("DriverID")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("EstimatedCost")
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<bool>("IsUrgent")
                         .HasColumnType("bit");
 
                     b.Property<string>("IssueType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<DateTime>("ReportedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("RequestedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ScheduledDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ServiceProvider")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int>("VehicleID")
                         .HasColumnType("int");
@@ -333,9 +415,6 @@ namespace FleetManagement.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ManagerID"));
-
-                    b.Property<int>("Role")
-                        .HasColumnType("int");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -379,6 +458,33 @@ namespace FleetManagement.Migrations
                     b.HasIndex("BookingID");
 
                     b.ToTable("Payments");
+                });
+
+            modelBuilder.Entity("FleetManagement.Models.Support.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("FleetManagement.Models.Vehicle", b =>
@@ -574,8 +680,7 @@ namespace FleetManagement.Migrations
                     b.HasOne("FleetManagement.Models.Driver", "Driver")
                         .WithMany()
                         .HasForeignKey("DriverID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("FleetManagement.Models.Vehicle", "Vehicle")
                         .WithMany()
@@ -614,11 +719,23 @@ namespace FleetManagement.Migrations
 
             modelBuilder.Entity("FleetManagement.Models.FuelLog", b =>
                 {
+                    b.HasOne("FleetManagement.Models.Booking", "Booking")
+                        .WithMany()
+                        .HasForeignKey("BookingID");
+
+                    b.HasOne("FleetManagement.Models.Driver", "Driver")
+                        .WithMany()
+                        .HasForeignKey("DriverID");
+
                     b.HasOne("FleetManagement.Models.Vehicle", "Vehicle")
                         .WithMany()
                         .HasForeignKey("VehicleID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("Driver");
 
                     b.Navigation("Vehicle");
                 });
@@ -628,8 +745,7 @@ namespace FleetManagement.Migrations
                     b.HasOne("FleetManagement.Models.Driver", "Driver")
                         .WithMany()
                         .HasForeignKey("DriverID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("FleetManagement.Models.Vehicle", "Vehicle")
                         .WithMany()

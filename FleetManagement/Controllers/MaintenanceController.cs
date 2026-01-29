@@ -15,14 +15,14 @@ namespace FleetManagement.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ReportIssue(int vehicleId, int driverId, string issueType, string description, bool isUrgent)
+        public async Task<IActionResult> ReportIssue(int vehicleId, int? driverId, string issueType, string description, bool isUrgent)
         {
             if (ModelState.IsValid)
             {
                 var report = new MaintenanceRequest
                 {
                     VehicleID = vehicleId,
-                    DriverID = driverId,
+                    DriverID = driverId, // ✅ Can now be null
                     IssueType = issueType,
                     Description = description,
                     IsUrgent = isUrgent,

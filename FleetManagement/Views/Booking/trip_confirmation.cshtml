@@ -1,146 +1,302 @@
 ﻿@{
     Layout = null;
 }
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Confirm Trip | Fleet Management System</title>
-
-    <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true">
+    <title>Confirm Your Trip | On Time Travels</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
     <style>
-        .summary-card {
-            border-left: 5px solid #62228f;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
-        .price-total {
+        .confirmation-container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .confirmation-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: slideUp 0.5s ease;
+        }
+
+        @@keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-header-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .card-header-custom h2 {
+            margin: 0;
             font-size: 2rem;
-            color: #28a745;
             font-weight: bold;
         }
 
-        .vehicle-image {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-            border-radius: 10px;
-            margin-bottom: 20px;
+        .card-header-custom .icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            animation: bounce 1s infinite;
         }
 
-        .price-breakdown {
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
+        @@keyframes bounce {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .trip-details {
+            padding: 40px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #666;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-label i {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .total-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .total-amount {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total-amount .label {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .total-amount .amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-proceed {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-proceed:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            background: white;
+            border: 2px solid #ddd;
+            color: #666;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+            background: #f8f9fa;
+            border-color: #999;
+            color: #333;
+            transform: translateY(-3px);
+        }
+
+        .badge-custom {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        @@media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .confirmation-container {
+                margin: 20px auto;
+            }
+
+            .trip-details {
+                padding: 25px;
+            }
         }
     </style>
 </head>
+
 <body>
-
-    <main class="container py-5">
-        <h1 class="mb-4"><i class="fas fa-check-circle me-2" style="color: #62228f;"></i> Confirm Your Booking</h1>
-        <p class="lead text-muted mb-4">Please review the details below before finalizing your trip.</p>
-
-        <div class="row">
-            <div class="col-md-4">
-                <div class="card shadow-sm">
-                    <div class="card-body text-center">
-                        <h5 class="card-title fw-bold mb-3">Selected Vehicle</h5>
-                        <img src="@ViewBag.VehicleImage" alt="@ViewBag.VehicleName" class="vehicle-image">
-                        <h4 class="text-primary fw-bold">@ViewBag.VehicleName</h4>
-                        <p class="text-muted mb-1">@ViewBag.VehicleType</p>
-                        <p class="text-muted small">@ViewBag.RegistrationNumber</p>
-                        <div class="badge bg-success">Available</div>
-                    </div>
+    <div class="confirmation-container">
+        <div class="confirmation-card">
+            <div class="card-header-custom">
+                <div class="icon">
+                    <i class="fas fa-check-circle"></i>
                 </div>
+                <h2>Confirm Your Booking</h2>
+                <p class="mb-0 mt-2">Review your trip details below</p>
             </div>
 
-            <div class="col-md-8">
-                <div class="card shadow-sm summary-card p-4">
-                    <h4 class="mb-3 fw-bold text-primary">Trip Summary</h4>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <p class="mb-1 text-muted small text-uppercase">Source</p>
-                            <p class="fw-bold h5">@ViewBag.Source</p>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <p class="mb-1 text-muted small text-uppercase">Destination</p>
-                            <p class="fw-bold h5">@ViewBag.Destination</p>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <p class="mb-1 text-muted small text-uppercase">Start Date</p>
-                            <p class="fw-bold">@ViewBag.StartDate</p>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <p class="mb-1 text-muted small text-uppercase">End Date</p>
-                            <p class="fw-bold">@ViewBag.EndDate</p>
-                        </div>
-                        <div class="col-12">
-                            <p class="mb-1 text-muted small text-uppercase">Total Duration</p>
-                            <p class="fw-bold">@ViewBag.NumberOfDays Day(s)</p>
-                        </div>
+            <div class="trip-details">
+                <div class="detail-row">
+                    <div class="detail-label">
+                        <i class="fas fa-car"></i>
+                        <span>Vehicle</span>
                     </div>
+                    <div class="detail-value">@ViewBag.VehicleName</div>
+                </div>
 
-                    <div class="price-breakdown">
-                        <h5 class="fw-bold mb-3">Price Breakdown</h5>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Rate per day:</span>
-                            <span class="fw-bold">₹ @ViewBag.PricePerDay.ToString("N2")</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Number of days:</span>
-                            <span class="fw-bold">@ViewBag.NumberOfDays</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Subtotal:</span>
-                            <span class="fw-bold">₹ @ViewBag.Subtotal.ToString("N2")</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Tax (GST 18%):</span>
-                            <span class="fw-bold">₹ @ViewBag.Tax.ToString("N2")</span>
-                        </div>
-                        <hr>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0 fw-bold">Total Payable Amount:</h5>
-                            <div class="price-total">₹ @ViewBag.TotalAmount.ToString("N2")</div>
-                        </div>
+                <div class="detail-row">
+                    <div class="detail-label">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>From</span>
+                    </div>
+                    <div class="detail-value">@ViewBag.Source</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">
+                        <i class="fas fa-flag-checkered"></i>
+                        <span>To</span>
+                    </div>
+                    <div class="detail-value">@ViewBag.Destination</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Start Date</span>
+                    </div>
+                    <div class="detail-value">@ViewBag.StartDate</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>End Date</span>
+                    </div>
+                    <div class="detail-value">@ViewBag.EndDate</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">
+                        <i class="fas fa-clock"></i>
+                        <span>Total Days</span>
+                    </div>
+                    <div class="detail-value">
+                        <span class="badge-custom">@ViewBag.Days Days</span>
                     </div>
                 </div>
 
-                <div class="text-center mt-4">
-                    <form asp-controller="Booking" asp-action="payment" method="get">
-                        <input type="hidden" name="vehicleId" value="@ViewBag.VehicleId" />
-                        <input type="hidden" name="source" value="@ViewBag.Source" />
-                        <input type="hidden" name="destination" value="@ViewBag.Destination" />
-                        <input type="hidden" name="start_date" value="@TempData.Peek("StartDate")" />
-                        <input type="hidden" name="end_date" value="@TempData.Peek("EndDate")" />
-                        <input type="hidden" name="totalAmount" value="@ViewBag.TotalAmount" />
-                        
-                        <button type="submit" class="btn btn-success btn-lg me-3 px-5">
-                            <i class="fas fa-money-check-alt me-2"></i> Proceed to Payment
-                        </button>
-                    </form>
-                    
-                    <a asp-controller="Vehicles" 
-                       asp-action="@(ViewBag.VehicleType.ToLower())_options"
-                       asp-route-source="@ViewBag.Source"
-                       asp-route-destination="@ViewBag.Destination"
-                       asp-route-start_date="@TempData.Peek("StartDate")"
-                       asp-route-end_date="@TempData.Peek("EndDate")"
-                       class="btn btn-outline-secondary btn-lg">
-                        <i class="fas fa-undo me-2"></i> Change Vehicle
+                <div class="detail-row">
+                    <div class="detail-label">
+                        <i class="fas fa-rupee-sign"></i>
+                        <span>Price Per Day</span>
+                    </div>
+                    <div class="detail-value">₹@ViewBag.PricePerDay</div>
+                </div>
+
+                <div class="total-section">
+                    <div class="total-amount">
+                        <div class="label">
+                            <i class="fas fa-money-bill-wave me-2"></i>
+                            Total Amount
+                        </div>
+                        <div class="amount">₹@ViewBag.Total</div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <a href="/Booking/payment?amount=@ViewBag.Total" class="btn btn-proceed">
+                        <i class="fas fa-arrow-right me-2"></i>
+                        Proceed to Payment
+                    </a>
+                    <a href="/Booking/booking" class="btn btn-cancel">
+                        <i class="fas fa-times me-2"></i>
+                        Cancel Booking
                     </a>
                 </div>
             </div>
         </div>
-    </main>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

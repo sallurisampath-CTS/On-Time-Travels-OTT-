@@ -9,13 +9,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manager Dashboard | Fleet Management System</title>
+    <title>Manager Dashboard | On Time Travels</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true">
     <link rel="stylesheet" href="~/css/manager.css" asp-append-version="true">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA885Fa6GukiGIzq7r8okfDL53HtCwA30E&callback=initMap" async defer></script>
     <style>
         .stat-card-manager {
             cursor: pointer;
@@ -41,6 +44,210 @@
                 opacity: 1;
             }
         }
+
+        /* Enhanced Notification Styles */
+        #notificationBtn {
+            font-size: 1.1rem;
+            padding: 0.5rem 1rem !important;
+            position: relative;
+        }
+
+            #notificationBtn i {
+                font-size: 1.2rem;
+            }
+
+        #notificationBadge {
+            font-size: 0.65rem;
+            padding: 0.3rem 0.5rem;
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(220, 53, 69, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+            }
+        }
+
+        .notification-dropdown {
+            min-width: 420px !important;
+            max-width: 450px;
+            max-height: 500px;
+            overflow-y: auto;
+            border: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            border-radius: 12px;
+            margin-top: 0.5rem;
+        }
+
+        .notification-header {
+            background: linear-gradient(135deg, #4b0082 0%, #6a0dad 100%);
+            color: white;
+            padding: 1rem 1.25rem;
+            border-radius: 12px 12px 0 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .notification-item {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            position: relative;
+        }
+
+            .notification-item:hover {
+                background-color: #f8f9fa;
+                transform: translateX(5px);
+            }
+
+            .notification-item.unread {
+                background-color: #e7f3ff;
+                border-left: 4px solid #0d6efd;
+            }
+
+                .notification-item.unread:hover {
+                    background-color: #d4e9ff;
+                }
+
+        .notification-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+            .notification-icon.unread {
+                background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+                color: white;
+            }
+
+            .notification-icon.read {
+                background-color: #e9ecef;
+                color: #6c757d;
+            }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-message {
+            font-size: 0.95rem;
+            line-height: 1.4;
+            margin-bottom: 0.35rem;
+            color: #212529;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .notification-time {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .notification-empty {
+            padding: 3rem 2rem;
+            text-align: center;
+            color: #6c757d;
+        }
+
+            .notification-empty i {
+                font-size: 3rem;
+                margin-bottom: 1rem;
+                opacity: 0.5;
+            }
+
+        .refresh-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+            .refresh-btn:hover {
+                transform: rotate(180deg);
+            }
+
+        /* Notification Detail Modal */
+        .notification-detail-header {
+            background: linear-gradient(135deg, #4b0082 0%, #6a0dad 100%);
+            color: white;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .notification-badge {
+            font-size: 0.75rem;
+            padding: 0.35rem 0.65rem;
+        }
+
+        .message-body {
+            background-color: #f8f9fa;
+            border-left: 4px solid #4b0082;
+            padding: 1.25rem;
+            border-radius: 8px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            color: #212529;
+            margin-top: 0.25rem;
+        }
+
+        .notification-item .btn-danger {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .notification-item:hover .btn-danger {
+            opacity: 1;
+        }
+
+        /* Action buttons style */
+        .action-buttons-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .action-btn {
+            transition: all 0.3s ease;
+        }
+
+            .action-btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            }
     </style>
 </head>
 <body>
@@ -54,7 +261,42 @@
                     </h1>
                     <p class="text-muted mb-0">Overview of Vehicle, Driver, and Operational Status</p>
                 </div>
-                <div class="header-actions">
+                <div class="header-actions d-flex align-items-center gap-3">
+                    <!-- Enhanced Notification Bell -->
+                    <div class="position-relative">
+                        <button class="btn btn-outline-primary btn-sm rounded-pill shadow-sm position-relative"
+                                id="notificationBtn"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                title="Notifications">
+                            <i class="fas fa-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                  id="notificationBadge"
+                                  style="display: none;">
+                                0
+                            </span>
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end notification-dropdown p-0" id="notificationDropdown">
+                            <li class="notification-header d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-bell me-2"></i>
+                                    <span>Notifications</span>
+                                </div>
+                                <button class="refresh-btn" onclick="refreshNotifications()" title="Refresh">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </li>
+                            <li id="notificationList">
+                                <div class="notification-empty">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    <p class="mb-0">Loading notifications...</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Logout Button -->
                     <form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
                         @Html.AntiForgeryToken()
                         <button type="submit" class="btn btn-outline-danger btn-sm px-4 fw-bold rounded-pill shadow-sm">
@@ -86,88 +328,571 @@
                 </div>
             }
 
-            <div class="row g-4 mb-5">
-                <div class="col-md-3" onclick="showDetail('fleet')">
-                    <div class="card stat-card-manager p-3" style="border-left: 4px solid #28a745;">
-                        <h5 class="card-title mb-0">Total Fleet Ready</h5>
-                        <p class="h2 fw-bold text-success">35 / 40</p>
-                        <p class="text-muted small mb-0">5 in maintenance</p>
+            @* ✅ NEW: Quick Action Buttons Section *@
+            <div class="action-buttons-section">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <h5 class="text-white mb-3">
+                            <i class="fas fa-bolt me-2"></i>Quick Actions
+                        </h5>
                     </div>
-                </div>
-                <div class="col-md-3" onclick="showDetail('drivers')">
-                    <div class="card stat-card-manager p-3" style="border-left: 4px solid #ffc107;">
-                        <h5 class="card-title mb-0">Drivers Available</h5>
-                        <p class="h2 fw-bold text-warning">18 / 20</p>
-                        <p class="text-muted small mb-0">2 INACTIVE</p>
+                    <div class="col-md-4">
+                        <button class="btn btn-light btn-lg w-100 action-btn" data-bs-toggle="modal" data-bs-target="#addDriverModal">
+                            <i class="fas fa-user-plus fa-2x mb-2 d-block text-primary"></i>
+                            <strong>Add New Driver</strong>
+                            <br>
+                            <small class="text-muted">Register driver account</small>
+                        </button>
                     </div>
-                </div>
-                <div class="col-md-3" onclick="showDetail('maint')">
-                    <div class="card stat-card-manager p-3" style="border-left: 4px solid #dc3545;">
-                        <h5 class="card-title mb-0">Maintenance Due</h5>
-                        <p class="h2 fw-bold text-danger">3</p>
-                        <p class="text-muted small mb-0">Items due this week</p>
+                    <div class="col-md-4">
+                        <button class="btn btn-light btn-lg w-100 action-btn" data-bs-toggle="modal" data-bs-target="#addVehicleModal">
+                            <i class="fas fa-car fa-2x mb-2 d-block text-success"></i>
+                            <strong>Add New Vehicle</strong>
+                            <br>
+                            <small class="text-muted">Register vehicle to fleet</small>
+                        </button>
                     </div>
-                </div>
-                <div class="col-md-3" onclick="showDetail('fuel')">
-                    <div class="card stat-card-manager p-3" style="border-left: 4px solid #4b0082;">
-                        <h5 class="card-title mb-0">Avg. Fuel Efficiency</h5>
-                        <p class="h2 fw-bold" style="color: #4b0082;">8.5 km/L</p>
-                        <p class="text-muted small mb-0">Cost per Trip</p>
+                    <div class="col-md-4">
+                        <button class="btn btn-light btn-lg w-100 action-btn" data-bs-toggle="modal" data-bs-target="#scheduleMaintenanceModal">
+                            <i class="fas fa-tools fa-2x mb-2 d-block text-warning"></i>
+                            <strong>Schedule Maintenance</strong>
+                            <br>
+                            <small class="text-muted">Manage vehicle service</small>
+                        </button>
                     </div>
                 </div>
             </div>
 
             <div class="row g-4 mb-5">
-                <div class="col-lg-7">
-                    <div class="module-card bg-white h-100 p-4 shadow-sm rounded">
-                        <h2 class="h5 mb-3 manager-heading">
-                            <i class="fas fa-users-cog me-2"></i> Driver & Vehicle Assignment
-                        </h2>
-                        <table class="table table-striped table-hover small" id="driver-status-table">
-                            <thead>
-                                <tr>
-                                    <th>Driver ID</th>
-                                    <th>Status</th>
-                                    <th>Assigned Vehicle</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>DRV001 (John Doe)</td>
-                                    <td><span class="badge bg-success">ACTIVE</span></td>
-                                    <td>KA-01-AB-1234 (Bus)</td>
-                                </tr>
-                                <tr>
-                                    <td>DRV003 (M. Khan)</td>
-                                    <td><span class="badge bg-success">ACTIVE</span></td>
-                                    <td>MH-12-GH-3456 (Car)</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                <div class="col-md-3">
+                    <div class="card stat-card-manager p-3" style="border-left: 4px solid #28a745;" onclick="toggleDetail('fleet-detail')">
+                        <h5 class="card-title mb-0">Total Fleet Ready</h5>
+                        <p class="h2 fw-bold text-success">@ViewBag.FleetReady</p>
+                        <p class="text-muted small mb-0">@ViewBag.MaintenanceVehicles in maintenance</p>
                     </div>
                 </div>
+                <div class="col-md-3">
+                    <div class="card stat-card-manager p-3" style="border-left: 4px solid #ffc107;" onclick="toggleDetail('driver-detail')">
+                        <h5 class="card-title mb-0">Drivers Available</h5>
+                        <p class="h2 fw-bold text-warning">@ViewBag.AvailableDriversCount / @ViewBag.TotalDrivers</p>
+                        <p class="text-muted small mb-0">@ViewBag.ActiveDriversCount on active trips</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card-manager p-3" style="border-left: 4px solid #dc3545;" onclick="toggleDetail('maintenance-detail')">
+                        <h5 class="card-title mb-0">Maintenance Due</h5>
+                        <p class="h2 fw-bold text-danger">@ViewBag.MaintenanceVehicles</p>
+                        <p class="text-muted small mb-0">Vehicles needing service</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card-manager p-3" style="border-left: 4px solid #4b0082;" onclick="toggleDetail('fuel-detail')">
+                        <h5 class="card-title mb-0">Fuel Log</h5>
+                        <p class="h2 fw-bold" style="color: #4b0082;">@ViewBag.AvgFuelEfficiency.ToString("F2") km/L</p>
+                        <p class="text-muted small mb-0">Avg. Fuel Efficiency</p>
+                    </div>
+                </div>
+            </div>
 
-                <div class="col-lg-5">
+            <div class="row g-4 mb-5">
+                <div class="col-lg-12">
                     <div class="module-card bg-white h-100 p-4 shadow-sm rounded">
                         <h2 class="h5 mb-3 manager-heading">
-                            <i class="fas fa-tools me-2"></i> Quick Operations
+                            <i class="fas fa-users-cog me-2"></i> Driver & Vehicle Assignments
                         </h2>
-                        <div class="d-grid gap-2">
-                            <button class="btn btn-primary py-2" data-bs-toggle="modal" data-bs-target="#addDriverModal">
-                                <i class="fas fa-user-plus me-1"></i> Add New Driver
-                            </button>
-                            <button class="btn btn-outline-primary py-2" data-bs-toggle="modal" data-bs-target="#addVehicleModal">
-                                <i class="fas fa-plus-circle me-1"></i> Add New Vehicle
-                            </button>
-                            <button class="btn btn-outline-warning py-2" data-bs-toggle="modal" data-bs-target="#scheduleMaintenanceModal">
-                                <i class="fas fa-calendar-alt me-1"></i> Schedule Maintenance
-                            </button>
-                        </div>
+
+                        @if (ViewBag.DriverAssignments != null && ((IEnumerable<dynamic>)ViewBag.DriverAssignments).Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Booking ID</th>
+                                            <th>Driver</th>
+                                            <th>Status</th>
+                                            <th>Vehicle</th>
+                                            <th>Route</th>
+                                            <th>Trip Dates</th>
+                                            <th>Customer</th>
+                                            <th>Map</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var assignment in ViewBag.DriverAssignments)
+                                        {
+                                            <tr>
+                                                <td><strong>#@assignment.BookingID</strong></td>
+                                                <td>
+                                                    <i class="fas fa-user-tie text-primary me-2"></i>
+                                                    @assignment.Driver.User.FullName
+                                                    <br>
+                                                    <small class="text-muted">@assignment.Driver.LicenseNumber</small>
+                                                </td>
+                                                <td>
+                                                    @if (assignment.Status == "In Progress")
+                                                    {
+                                                        <span class="badge bg-success">
+                                                            <i class="fas fa-spinner fa-pulse me-1"></i>Active
+                                                        </span>
+                                                    }
+                                                    else if (assignment.Status == "Confirmed")
+                                                    {
+                                                        <span class="badge bg-info">
+                                                            <i class="fas fa-check-circle me-1"></i>Confirmed
+                                                        </span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <i class="fas fa-car text-success me-2"></i>
+                                                    @assignment.Vehicle.RegistrationNumber
+                                                    <br>
+                                                    <small class="text-muted">@assignment.Vehicle.Make @assignment.Vehicle.Model</small>
+                                                </td>
+                                                <td>
+                                                    <i class="fas fa-map-marker-alt text-danger me-1"></i>
+                                                    @assignment.Source
+                                                    <br>
+                                                    <i class="fas fa-arrow-down text-muted small"></i>
+                                                    <br>
+                                                    <i class="fas fa-flag-checkered text-success me-1"></i>
+                                                    @assignment.Destination
+                                                </td>
+                                                <td>
+                                                    <small>@assignment.StartDate.ToString("dd-MMM")</small>
+                                                    <br>
+                                                    <small class="text-muted">to</small>
+                                                    <br>
+                                                    <small>@assignment.EndDate.ToString("dd-MMM")</small>
+                                                </td>
+                                                <td>
+                                                    <i class="fas fa-user text-info me-2"></i>
+                                                    @assignment.Customer.User.FullName
+                                                </td>
+                                                <td>
+                                                    <button class="btn btn-link p-0 text-decoration-none"
+                                                            onclick="showRoute('@assignment.Source', '@assignment.Destination')"
+                                                            title="View Route from @assignment.Source to @assignment.Destination">
+                                                        <i class="fas fa-eye me-1"></i> View Map
+                                                    </button>
+                                                </td>
+
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>No active assignments.</strong> All drivers are available for new trips.
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @* ADD THIS SECTION - Pending Bookings Awaiting Driver Assignment *@
+            <div class="row g-4 mb-5">
+                <div class="col-12">
+                    <div class="module-card bg-white p-4 shadow-sm rounded">
+                        <h2 class="h5 mb-3 manager-heading">
+                            <i class="fas fa-clock me-2"></i> Pending Bookings - Assign Drivers
+                        </h2>
+
+                        @if (ViewBag.PendingBookings != null && ((IEnumerable<dynamic>)ViewBag.PendingBookings).Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Booking ID</th>
+                                            <th>Customer</th>
+                                            <th>Vehicle</th>
+                                            <th>Route</th>
+                                            <th>Trip Dates</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th class="text-center">Assign Driver</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var booking in ViewBag.PendingBookings)
+                                        {
+                                            <tr>
+                                                <td><strong>#@booking.BookingID</strong></td>
+                                                <td>
+                                                    <i class="fas fa-user text-primary me-1"></i>
+                                                    @booking.Customer.User.FullName
+                                                </td>
+                                                <td>
+                                                    <i class="fas fa-car text-success me-1"></i>
+                                                    @booking.Vehicle.Make @booking.Vehicle.Model
+                                                    <br>
+                                                    <small class="text-muted">@booking.Vehicle.RegistrationNumber</small>
+                                                </td>
+                                                <td>
+                                                    <i class="fas fa-map-marker-alt text-danger me-1"></i>
+                                                    @booking.Source
+                                                    <br>
+                                                    <i class="fas fa-arrow-down text-muted small"></i>
+                                                    <br>
+                                                    <i class="fas fa-flag-checkered text-success me-1"></i>
+                                                    @booking.Destination
+                                                </td>
+                                                <td>
+                                                    <small class="text-muted">From:</small><br>
+                                                    <strong>@booking.StartDate.ToString("dd-MMM-yyyy")</strong>
+                                                    <br>
+                                                    <small class="text-muted">To:</small><br>
+                                                    <strong>@booking.EndDate.ToString("dd-MMM-yyyy")</strong>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-success fs-6">₹@booking.TotalFare</span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-warning text-dark">
+                                                        <i class="fas fa-hourglass-half me-1"></i>Pending
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <form asp-controller="Manager" asp-action="AssignDriver" method="post" class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="bookingId" value="@booking.BookingID" />
+                                                        <div class="input-group input-group-sm">
+                                                            <select name="driverId" class="form-select driver-select" required>
+                                                                <option value="">-- Select Driver --</option>
+                                                                @foreach (var driver in ViewBag.AssignableDrivers)
+                                                                {
+                                                                    <option value="@driver.DriverID">
+                                                                        @driver.User.FullName (@driver.LicenseNumber) - @driver.Status
+                                                                    </option>
+                                                                }
+                                                            </select>
+                                                            <button type="submit" class="btn btn-success btn-sm">
+                                                                <i class="fas fa-check me-1"></i> Assign
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>No pending bookings at the moment.</strong> All bookings have been assigned drivers.
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @* Fuel Log Detail View - UPDATED VERSION *@
+            <div id="fuel-detail" class="detail-view mb-5">
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #4b0082; color: white;">
+                        <h5 class="mb-0"><i class="fas fa-gas-pump me-2"></i>Fuel Log - Trip Details</h5>
+                        <button class="btn btn-sm btn-light" onclick="toggleDetail('fuel-detail')">
+                            <i class="fas fa-times"></i> Close
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        @if (ViewBag.FuelLogs != null && ((IEnumerable<dynamic>)ViewBag.FuelLogs).Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Booking ID</th>
+                                            <th>Driver</th>
+                                            <th>Vehicle</th>
+                                            <th>Route</th>
+                                            <th>Trip Dates</th>
+                                            <th>Customer</th>
+                                            <th>Total Fare</th>
+                                            <th>Distance (KM)</th>
+                                            <th>Fuel (L)</th>
+                                            <th>Fuel Cost</th>
+                                            <th>Efficiency</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var log in ViewBag.FuelLogs)
+                                        {
+                                            <tr>
+                                                <td><strong>#@log.BookingID</strong></td>
+                                                <td>
+                                                    <i class="fas fa-user-tie text-primary me-2"></i>
+                                                    <strong>@log.DriverName</strong>
+                                                    <br>
+                                                    <small class="text-muted">ID: @log.DriverID</small>
+                                                    <br>
+                                                    <small class="text-muted">@log.DriverLicense</small>
+                                                </td>
+                                                <td>
+                                                    <i class="fas fa-car text-success me-2"></i>
+                                                    @log.VehicleName
+                                                    <br>
+                                                    <small class="text-muted">@log.VehicleReg</small>
+                                                </td>
+                                                <td>
+                                                    <i class="fas fa-map-marker-alt text-danger me-1"></i>
+                                                    @log.Source
+                                                    <br>
+                                                    <i class="fas fa-arrow-down text-muted small"></i>
+                                                    <br>
+                                                    <i class="fas fa-flag-checkered text-success me-1"></i>
+                                                    @log.Destination
+                                                </td>
+                                                <td>
+                                                    <small>@log.StartDate.ToString("dd-MMM-yyyy")</small>
+                                                    <br>
+                                                    <small class="text-muted">to</small>
+                                                    <br>
+                                                    <small>@log.EndDate.ToString("dd-MMM-yyyy")</small>
+                                                </td>
+                                                <td>
+                                                    <i class="fas fa-user text-info me-2"></i>
+                                                    @log.CustomerName
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-success">₹@log.TotalFare</span>
+                                                </td>
+                                                <td>@log.Kilometers.ToString("F1") km</td>
+                                                <td>@log.Liters.ToString("F2") L</td>
+                                                <td>
+                                                    <span class="badge bg-warning text-dark">₹@log.FuelCost.ToString("F2")</span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-info">@log.FuelEfficiency.ToString("F2") km/L</span>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="alert alert-info mt-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Note:</strong> Fuel cost and distance data are entered by drivers at trip completion.
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted">No completed trips with fuel data available.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @* Driver Detail View *@
+            <div id="driver-detail" class="detail-view mb-5">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-warning d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-users me-2"></i>All Drivers</h5>
+                        <button class="btn btn-sm btn-dark" onclick="toggleDetail('driver-detail')">
+                            <i class="fas fa-times"></i> Close
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        @if (ViewBag.AllDrivers != null && ((IEnumerable<dynamic>)ViewBag.AllDrivers).Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Driver ID</th>
+                                            <th>Driver Name</th>
+                                            <th>License Number</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var driver in ViewBag.AllDrivers)
+                                        {
+                                            <tr>
+                                                <td><strong>@driver.DriverID</strong></td>
+                                                <td>
+                                                    <i class="fas fa-user-tie text-primary me-2"></i>
+                                                    @driver.User.FullName
+                                                </td>
+                                                <td>@driver.LicenseNumber</td>
+                                                <td>
+                                                    @if (driver.Status.ToString() == "Available")
+                                                    {
+                                                        <span class="badge bg-success"><i class="fas fa-circle me-1"></i>Available</span>
+                                                    }
+                                                    else if (driver.Status.ToString() == "Active")
+                                                    {
+                                                        <span class="badge bg-info"><i class="fas fa-spinner fa-pulse me-1"></i>Active</span>
+                                                    }
+                                                    else if (driver.Status.ToString() == "InActive")
+                                                    {
+                                                        <span class="badge bg-secondary"><i class="fas fa-moon me-1"></i>Off-Duty</span>
+                                                    }
+                                                    else if (driver.Status.ToString() == "OnLeave")
+                                                    {
+                                                        <span class="badge bg-warning text-dark"><i class="fas fa-umbrella-beach me-1"></i>On Leave</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-dark">@driver.Status</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted">No drivers found.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @* Maintenance Detail View *@
+            <div id="maintenance-detail" class="detail-view mb-5">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-wrench me-2"></i>Vehicles in Maintenance</h5>
+                        <button class="btn btn-sm btn-light" onclick="toggleDetail('maintenance-detail')">
+                            <i class="fas fa-times"></i> Close
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        @if (ViewBag.MaintenanceVehiclesList != null && ((IEnumerable<dynamic>)ViewBag.MaintenanceVehiclesList).Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Vehicle ID</th>
+                                            <th>Registration Number</th>
+                                            <th>Vehicle Name</th>
+                                            <th>Type</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var vehicle in ViewBag.MaintenanceVehiclesList)
+                                        {
+                                            <tr>
+                                                <td><strong>@vehicle.VehicleID</strong></td>
+                                                <td>@vehicle.RegistrationNumber</td>
+                                                <td>
+                                                    <i class="fas fa-car text-danger me-2"></i>
+                                                    @vehicle.Make @vehicle.Model
+                                                </td>
+                                                <td>@vehicle.Type</td>
+                                                <td>
+                                                    <span class="badge bg-danger"><i class="fas fa-wrench me-1"></i>Maintenance</span>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle me-2"></i>
+                                <strong>Great!</strong> No vehicles currently under maintenance.
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @* Fleet Detail View - ADD THIS *@
+            <div id="fleet-detail" class="detail-view mb-5">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-car me-2"></i>Fleet Overview</h5>
+                        <button class="btn btn-sm btn-light" onclick="toggleDetail('fleet-detail')">
+                            <i class="fas fa-times"></i> Close
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        @if (ViewBag.AllVehicles != null && ((IEnumerable<dynamic>)ViewBag.AllVehicles).Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Vehicle ID</th>
+                                            <th>Registration Number</th>
+                                            <th>Vehicle Name</th>
+                                            <th>Type</th>
+                                            <th>Status</th>
+                                            <th>Capacity</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var vehicle in ViewBag.AllVehicles)
+                                        {
+                                            <tr>
+                                                <td><strong>@vehicle.VehicleID</strong></td>
+                                                <td>@vehicle.RegistrationNumber</td>
+                                                <td>
+                                                    <i class="fas fa-car text-success me-2"></i>
+                                                    @vehicle.Make @vehicle.Model
+                                                </td>
+                                                <td>@vehicle.Type</td>
+                                                <td>
+                                                    @if (vehicle.Status == "Available")
+                                                    {
+                                                        <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Available</span>
+                                                    }
+                                                    else if (vehicle.Status == "Maintenance")
+                                                    {
+                                                        <span class="badge bg-danger"><i class="fas fa-wrench me-1"></i>Maintenance</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-warning text-dark"><i class="fas fa-car me-1"></i>In Use</span>
+                                                    }
+                                                </td>
+                                                <td>@vehicle.Capacity seats</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted">No vehicles found.</p>
+                        }
                     </div>
                 </div>
             </div>
         </div>
     </main>
+
+   @*Map modal*@
+    <div class="modal fade" id="routeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Trip Route</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="map" style="height: 450px; width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     @* Add Driver Modal - Connected to Backend *@
     <div class="modal fade" id="addDriverModal" tabindex="-1">
@@ -191,7 +916,13 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold">Phone Number</label>
-                            <input type="tel" name="phoneNumber" class="form-control" placeholder="e.g., +91-9876543210">
+                            <input type="text"
+                                   name="phoneNumber"
+                                   class="form-control"
+                                   placeholder="10-digit mobile number"
+                                   maxlength="10"
+                                   oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+                                   title="Please enter exactly 10 digits">
                         </div>
                         <div class="alert alert-info small">
                             <i class="fas fa-info-circle me-1"></i>
@@ -277,7 +1008,7 @@
                                 <input type="number" name="year" class="form-control" min="2000" max="2026" placeholder="e.g., 2022">
                             </div>
 
-                            <div class="col-md-6">
+                            <div class="col-md-6>
                                 <label class="form-label fw-bold">Color</label>
                                 <input type="text" name="color" class="form-control" placeholder="e.g., White, Silver">
                             </div>
@@ -286,11 +1017,11 @@
                                 <label class="form-label fw-bold">Upload Vehicle Image</label>
                                 <input type="file" name="vehicleImage" class="form-control" accept="image/*" onchange="previewImage(event)" required>
                                 <small class="text-muted">Accepted formats: JPG, PNG, GIF (Max 5MB). Image will be saved to assets folder.</small>
-                                
+
                                 <div id="imagePreview" class="mt-3" style="display: none;">
                                     <p class="text-muted mb-2">Preview:</p>
                                     <img id="preview" src="#" alt="Vehicle Preview" style="max-width: 100%; max-height: 200px; border-radius: 8px; border: 2px solid #ddd; object-fit: cover;">
-                            </div>
+                                </div>
                             </div>
 
                             <div class="col-12">
@@ -313,36 +1044,270 @@
     </div>
 
     <div class="modal fade" id="scheduleMaintenanceModal" tabindex="-1">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header bg-warning">
-                    <h5 class="modal-title">Schedule Maintenance</h5>
+                    <h5 class="modal-title">
+                        <i class="fas fa-tools me-2"></i>Manage Vehicle Maintenance
+                    </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="text-muted">Maintenance scheduling feature coming soon!</p>
+                    @if (ViewBag.MaintenanceVehiclesList != null && ((IEnumerable<dynamic>)ViewBag.MaintenanceVehiclesList).Any())
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-wrench me-2"></i>
+                            <strong>@ViewBag.MaintenanceVehicles vehicles</strong> currently under maintenance. Schedule or complete their service below.
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Vehicle</th>
+                                        <th>Registration</th>
+                                        <th>Type</th>
+                                        <th>Reported Issue</th>
+                                        <th>Status</th>
+                                        <th style="width: 180px;">Schedule Date</th>
+                                        <th style="width: 250px;">Work Description</th>
+                                        <th class="text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        var maintenanceRequests = ViewBag.MaintenanceRequests as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+                                        var minDates = ViewBag.MaintenanceMinDates as IDictionary<int, string> ?? new Dictionary<int, string>();
+                                    }
+                                    @foreach (var vehicle in ViewBag.MaintenanceVehiclesList)
+                                    {
+                                        var maintenanceStatus = maintenanceRequests
+                                        .FirstOrDefault(m => m.VehicleID == vehicle.VehicleID && m.Status != "Completed");
+
+                                        var minDate = minDates.ContainsKey(vehicle.VehicleID) ? minDates[vehicle.VehicleID] : DateTime.Now.ToString("yyyy-MM-dd");
+
+                                        <tr>
+                                            <td>
+                                                <i class="fas fa-car text-warning me-2"></i>
+                                                <strong>@vehicle.Make @vehicle.Model</strong>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-secondary">@vehicle.RegistrationNumber</span>
+                                            </td>
+                                            <td>@vehicle.Type</td>
+                                            <td>
+                                                @if (maintenanceStatus != null)
+                                                {
+                                                    <small class="text-muted">
+                                                        <strong>@maintenanceStatus.IssueType</strong><br>
+                                                        @(maintenanceStatus.Description.Length > 50
+                                                                                                    ? maintenanceStatus.Description.Substring(0, 47) + "..."
+                                                                                                    : maintenanceStatus.Description)
+                                        </small>
+                                                                                }
+                                                else
+                                                {
+                                                    <small class="text-muted">No details</small>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (maintenanceStatus != null)
+                                                {
+                                                    if (maintenanceStatus.Status == "Pending")
+                                                    {
+                                                        <span class="badge bg-warning text-dark">
+                                                            <i class="fas fa-clock me-1"></i>Pending
+                                                        </span>
+                                                    }
+                                                    else if (maintenanceStatus.Status == "In Progress")
+                                                    {
+                                                        <span class="badge bg-primary">
+                                                            <i class="fas fa-cog fa-spin me-1"></i>In Progress
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-info">@maintenanceStatus.Status</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">
+                                                        <i class="fas fa-wrench me-1"></i>Maintenance
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <input type="date"
+                                                       class="form-control form-control-sm schedule-date-input"
+                                                       data-vehicle="@vehicle.VehicleID"
+                                                       min="@minDate"
+                                                       value="@(maintenanceStatus?.ScheduledDate?.ToString("yyyy-MM-dd") ?? minDate)" />
+                                            </td>
+                                            <td>
+                                                <input type="text"
+                                                       class="form-control form-control-sm schedule-desc-input"
+                                                       data-vehicle="@vehicle.VehicleID"
+                                                       placeholder="Work to be done"
+                                                       value="@(maintenanceStatus?.Description ?? "")"
+                                                       maxlength="1000" />
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="btn-group-vertical btn-group-sm w-100" role="group">
+                                                    <button type="button"
+                                                            class="btn btn-primary btn-sm mb-1 schedule-btn"
+                                                            data-vehicle="@vehicle.VehicleID"
+                                                            title="Start Maintenance Work">
+                                                        <i class="fas fa-play-circle me-1"></i> Schedule
+                                                    </button>
+                                                    <button type="button"
+                                                            class="btn btn-success btn-sm complete-btn"
+                                                            data-vehicle="@vehicle.VehicleID"
+                                                            title="Mark as Completed">
+                                                        <i class="fas fa-check-circle me-1"></i> Complete
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="alert alert-info mt-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Note:</strong> Maintenance requests are created by drivers when they report vehicle issues.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Great!</strong> No vehicles currently under maintenance. All fleet is ready!
+                        </div>
+                    }
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden forms for AJAX submission -->
+    <form id="scheduleMaintenanceForm" asp-controller="Manager" asp-action="ScheduleMaintenance" method="post" style="display:none;">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="vehicleId" id="scheduleVehicleId" />
+        <input type="hidden" name="scheduledDate" id="scheduleDate" />
+        <input type="hidden" name="description" id="scheduleDescription" />
+    </form>
+
+    <form id="completeMaintenanceForm" asp-controller="Manager" asp-action="CompleteMaintenance" method="post" style="display:none;">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="vehicleId" id="completeVehicleId" />
+    </form>
+
+    @* ✅ ADD NOTIFICATION DETAIL MODAL HERE *@
+    <div class="modal fade" id="notificationDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header notification-detail-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-envelope me-2"></i>Contact Message Details
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <span class="detail-label">Status</span>
+                        <div class="mt-1">
+                            <span class="badge notification-badge bg-primary" id="detailStatus">
+                                <i class="fas fa-circle me-1"></i>Unread
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="detail-label">From</span>
+                        <div class="detail-value">
+                            <i class="fas fa-user text-primary me-2"></i>
+                            <strong id="detailName">Loading...</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="detail-label">Email</span>
+                        <div class="detail-value">
+                            <i class="fas fa-envelope text-primary me-2"></i>
+                            <a href="#" id="detailEmailLink" class="text-decoration-none">email@example.com</a>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="detail-label">Subject</span>
+                        <div class="detail-value">
+                            <i class="fas fa-tag text-primary me-2"></i>
+                            <span id="detailSubject">Loading...</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="detail-label">Message</span>
+                        <div class="message-body mt-2" id="detailMessage">
+                            Loading message content...
+                        </div>
+                    </div>
+
+                    <div class="mb-0">
+                        <span class="detail-label">Received On</span>
+                        <div class="detail-value">
+                            <i class="fas fa-clock text-primary me-2"></i>
+                            <span id="detailDateTimeText">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Close
+                    </button>
+                    <button type="button" class="btn btn-primary" id="markAsReadBtn" onclick="markNotificationAsRead()">
+                        <i class="fas fa-check-double me-1"></i>Mark as Read
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
-        function showDetail(viewType) {
-            alert('Detailed view for: ' + viewType + ' (Feature coming soon)');
+        let currentNotificationId = null;
+        let currentContactMessageData = null;
+
+        function toggleDetail(detailId) {
+            document.querySelectorAll('.detail-view').forEach(view => {
+                if (view.id !== detailId) {
+                    view.style.display = 'none';
+                }
+            });
+
+            const detail = document.getElementById(detailId);
+            if (detail.style.display === 'none' || detail.style.display === '') {
+                detail.style.display = 'block';
+                detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                detail.style.display = 'none';
+            }
         }
 
-        // Image preview function
         function previewImage(event) {
             const preview = document.getElementById('preview');
             const previewContainer = document.getElementById('imagePreview');
             const file = event.target.files[0];
 
             if (file) {
-                // Check file size (5MB max)
                 if (file.size > 5 * 1024 * 1024) {
                     alert('File size must be less than 5MB');
                     event.target.value = '';
@@ -350,7 +1315,6 @@
                     return;
                 }
 
-                // Check file type
                 const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
                 if (!validTypes.includes(file.type)) {
                     alert('Only JPG, PNG, and GIF images are allowed');
@@ -370,7 +1334,334 @@
             }
         }
 
-        // Auto-close success messages after 10 seconds
+        // Format time as HH:MM AM/PM only - FIXED for correct local time
+        function formatTimeOnly(dateString) {
+            // Parse the date string as local time
+            const date = new Date(dateString);
+
+            // Get hours and minutes in local timezone
+            let hours = date.getHours();
+            const minutes = date.getMinutes();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+
+            // Convert to 12-hour format
+            hours = hours % 12;
+            hours = hours ? hours : 12; // the hour '0' should be '12'
+
+            // Pad minutes with leading zero if needed
+            const minutesStr = minutes < 10 ? '0' + minutes : minutes;
+
+            return `${hours}:${minutesStr} ${ampm}`;
+        }
+
+        // Format short date with time (Jan 21, 3:45 PM)
+        function formatShortDateTime(dateString) {
+            const date = new Date(dateString);
+            const dateStr = date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric'
+            });
+            const timeStr = formatTimeOnly(dateString);
+            return `${dateStr}, ${timeStr}`;
+        }
+
+        function formatFullDateTime(dateString) {
+            // Create date object from the string (it's now stored as local time)
+            const date = new Date(dateString);
+
+            // Format to readable local time
+            const options = {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true
+            };
+
+            return date.toLocaleString('en-US', options);
+        }
+
+        // Extract contact info from notification message
+        function parseNotificationMessage(message) {
+            // Expected format: "MSGID:{id}|New contact message from {name}: {subject}"
+            const parts = message.split('|');
+            if (parts.length >= 2) {
+                const actualMessage = parts[1];
+                const match = actualMessage.match(/New contact message from (.+): (.+)/);
+                if (match) {
+                    return {
+                        name: match[1],
+                        subject: match[2]
+                    };
+                }
+            }
+            return { name: 'Unknown', subject: 'General Inquiry' };
+        }
+
+        async function showNotificationDetail(notificationId) {
+            try {
+                currentNotificationId = notificationId;
+
+                // Fetch notification details
+                const response = await fetch(`/Manager/GetNotifications`);
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch notifications');
+                }
+
+                const data = await response.json();
+                const notification = data.notifications.find(n => n.id === notificationId);
+
+                if (!notification) {
+                    alert('❌ Notification not found');
+                    return;
+                }
+
+                // Fetch contact message details
+                const contactResponse = await fetch(`/Contact/GetContactMessageByNotification?notificationId=${notificationId}`);
+
+                if (contactResponse.ok) {
+                    currentContactMessageData = await contactResponse.json();
+
+                    // Populate modal with actual contact message data
+                    document.getElementById('detailName').textContent = currentContactMessageData.fullName;
+
+                    const emailLink = document.getElementById('detailEmailLink');
+                    emailLink.textContent = currentContactMessageData.email;
+                    emailLink.href = `mailto:${currentContactMessageData.email}`;
+
+                    document.getElementById('detailSubject').textContent = currentContactMessageData.subject || 'General Inquiry';
+                    document.getElementById('detailMessage').textContent = currentContactMessageData.message;
+                    document.getElementById('detailDateTimeText').textContent = formatFullDateTime(currentContactMessageData.createdOn);
+
+                } else {
+                    // Handle HTTP error responses
+                    const errorText = await contactResponse.text();
+                    console.error('Contact message fetch error:', contactResponse.status, errorText);
+
+                    // Fallback to parsed notification data
+                    const parsed = parseNotificationMessage(notification.message);
+                    document.getElementById('detailName').textContent = parsed.name;
+
+                    const emailLink = document.getElementById('detailEmailLink');
+                    emailLink.textContent = 'Not available';
+                    emailLink.href = '#';
+
+                    document.getElementById('detailSubject').textContent = parsed.subject;
+                    document.getElementById('detailMessage').textContent = 'Unable to load full message details. The contact message may have been deleted.';
+                    document.getElementById('detailDateTimeText').textContent = formatFullDateTime(notification.createdOn);
+                }
+
+                const statusBadge = document.getElementById('detailStatus');
+                const markReadBtn = document.getElementById('markAsReadBtn');
+
+                if (notification.isRead) {
+                    statusBadge.className = 'badge notification-badge bg-secondary';
+                    statusBadge.innerHTML = '<i class="fas fa-check-double me-1"></i>Read';
+                    markReadBtn.style.display = 'none';
+                } else {
+                    statusBadge.className = 'badge notification-badge bg-primary';
+                    statusBadge.innerHTML = '<i class="fas fa-circle me-1"></i>Unread';
+                    markReadBtn.style.display = 'inline-block';
+                }
+
+                // Show modal
+                const modal = new bootstrap.Modal(document.getElementById('notificationDetailModal'));
+                modal.show();
+
+            } catch (error) {
+                console.error('Error showing notification detail:', error);
+                alert('❌ Failed to load notification details. Please check the console for more information.');
+            }
+        }
+
+        async function deleteNotification(notificationId, event) {
+            event.stopPropagation(); // Prevent triggering the notification click event
+
+            if (!confirm('Are you sure you want to delete this notification?')) {
+                return;
+            }
+
+            try {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                const response = await fetch('@Url.Action("DeleteNotification", "Manager")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `id=${notificationId}&__RequestVerificationToken=${encodeURIComponent(token)}`
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    // Refresh notifications
+                    await refreshNotifications();
+
+                    // Show success message
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3';
+                    alertDiv.style.zIndex = '9999';
+                    alertDiv.innerHTML = `
+                        <i class="fas fa-check-circle me-2"></i>
+                        Notification deleted successfully
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    `;
+                    document.body.appendChild(alertDiv);
+
+                    setTimeout(() => alertDiv.remove(), 3000);
+                } else {
+                    alert('Failed to delete notification: ' + (result.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error deleting notification:', error);
+                alert('An error occurred while deleting notification');
+            }
+        }
+
+        async function markNotificationAsRead() {
+            if (!currentNotificationId) return;
+
+            try {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                const response = await fetch('@Url.Action("MarkNotificationRead", "Manager")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `id=${currentNotificationId}&__RequestVerificationToken=${encodeURIComponent(token)}`
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('notificationDetailModal'));
+                    modal.hide();
+
+                    // Refresh notifications
+                    await refreshNotifications();
+
+                    // Show success message
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3';
+                    alertDiv.style.zIndex = '9999';
+                    alertDiv.innerHTML = `
+                        <i class="fas fa-check-circle me-2"></i>
+                        Notification marked as read
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    `;
+                    document.body.appendChild(alertDiv);
+
+                    setTimeout(() => alertDiv.remove(), 3000);
+                } else {
+                    alert('Failed to mark notification as read');
+                }
+            } catch (error) {
+                console.error('Error marking notification as read:', error);
+                alert('An error occurred while marking notification as read');
+            }
+        }
+
+        async function updateNotificationCount() {
+            try {
+                const response = await fetch('@Url.Action("GetNotificationCount", "Manager")');
+                const data = await response.json();
+
+                const badge = document.getElementById('notificationBadge');
+                if (data.count > 0) {
+                    badge.textContent = data.count;
+                    badge.style.display = 'inline-block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error fetching notification count:', error);
+            }
+        }
+
+        async function loadNotifications() {
+            try {
+                const response = await fetch('@Url.Action("GetNotifications", "Manager")');
+                const data = await response.json();
+
+                const notificationList = document.getElementById('notificationList');
+
+                if (data.notifications.length === 0) {
+                    notificationList.innerHTML = `
+                        <div class="notification-empty">
+                            <i class="fas fa-inbox"></i>
+                            <p class="fw-bold mb-1">No notifications</p>
+                            <p class="mb-0 small">You're all caught up!</p>
+                        </div>
+                    `;
+                } else {
+                    // Fetch contact messages to get actual timestamps
+                    const notificationsWithDetails = await Promise.all(data.notifications.map(async (notif) => {
+                        try {
+                            const contactResp = await fetch(`/Contact/GetContactMessageByNotification?notificationId=${notif.id}`);
+                            if (contactResp.ok) {
+                                const contactData = await contactResp.json();
+                                return { ...notif, contactCreatedOn: contactData.createdOn };
+                            }
+                        } catch (e) {
+                            console.error('Error fetching contact message:', e);
+                        }
+                        return { ...notif, contactCreatedOn: notif.createdOn };
+                    }));
+
+                    notificationList.innerHTML = notificationsWithDetails.map(notif => {
+                        const parsed = parseNotificationMessage(notif.message);
+                        return `
+                        <div class="notification-item ${notif.isRead ? 'read' : 'unread'}" style="position: relative;">
+                            <a href="#" style="text-decoration: none; color: inherit; display: block;"
+                               onclick="event.preventDefault(); showNotificationDetail(${notif.id});">
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="notification-icon ${notif.isRead ? 'read' : 'unread'}">
+                                        <i class="fas ${notif.isRead ? 'fa-envelope-open' : 'fa-envelope'}"></i>
+                                    </div>
+                                    <div class="notification-content" style="flex: 1;">
+                                        <div class="notification-message">${parsed.name} - ${parsed.subject}</div>
+                                        <div class="notification-time">
+                                            <i class="fas fa-clock me-1"></i>${formatTimeOnly(notif.contactCreatedOn)}
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-sm btn-danger"
+                                            onclick="deleteNotification(${notif.id}, event)"
+                                            title="Delete notification"
+                                            style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </a>
+                        </div>
+                    `}).join('');
+                }
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+                document.getElementById('notificationList').innerHTML = `
+                    <div class="notification-empty">
+                        <i class="fas fa-exclamation-triangle text-danger"></i>
+                        <p class="mb-0 mt-2">Failed to load notifications</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function refreshNotifications() {
+            await updateNotificationCount();
+            await loadNotifications();
+        }
+
+        document.getElementById('notificationBtn').addEventListener('click', function() {
+            loadNotifications();
+        });
+
+        updateNotificationCount();
+        setInterval(updateNotificationCount, 30000);
+
         setTimeout(function () {
             const alerts = document.querySelectorAll('.alert-success');
             alerts.forEach(alert => {
@@ -379,6 +1670,163 @@
                 setTimeout(() => alert.remove(), 500);
             });
         }, 10000);
+
+        // Handle Schedule button clicks
+        document.addEventListener('DOMContentLoaded', function() {
+            // Schedule buttons
+            document.querySelectorAll('.schedule-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const vehicleId = this.getAttribute('data-vehicle');
+                    const dateInput = document.querySelector(`.schedule-date-input[data-vehicle="${vehicleId}"]`);
+                    const descInput = document.querySelector(`.schedule-desc-input[data-vehicle="${vehicleId}"]`);
+
+                    const scheduleDate = dateInput?.value;
+                    const description = descInput?.value?.trim();
+
+                    if (!description) {
+                        alert('Please enter a work description');
+                        descInput.focus();
+                        return;
+                    }
+
+                    if (confirm('Start maintenance work for this vehicle?')) {
+                        document.getElementById('scheduleVehicleId').value = vehicleId;
+                        document.getElementById('scheduleDate').value = scheduleDate;
+                        document.getElementById('scheduleDescription').value = description;
+                        document.getElementById('scheduleMaintenanceForm').submit();
+                    }
+                });
+            });
+
+            // Complete buttons
+            document.querySelectorAll('.complete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const vehicleId = this.getAttribute('data-vehicle');
+
+                    if (confirm('Mark maintenance as completed and make vehicle available?')) {
+                        document.getElementById('completeVehicleId').value = vehicleId;
+                        document.getElementById('completeMaintenanceForm').submit();
+                    }
+                });
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            $('.driver-select').select2({
+                theme: 'bootstrap-5',
+                placeholder: 'Search driver...',
+                width: '100%'
+            });
+        });
+
+                let map, directionsService, directionsRenderer;
+                // store markers so we can remove them when re-rendering a route
+                let routeMarkers = [];
+
+        function initMap() {
+            directionsService = new google.maps.DirectionsService();
+            directionsRenderer = new google.maps.DirectionsRenderer();
+        }
+
+        function clearRouteMarkers() {
+            if (routeMarkers && routeMarkers.length) {
+                routeMarkers.forEach(m => m.setMap(null));
+                routeMarkers = [];
+            }
+        }
+
+        function showRoute(start, end) {
+            const modal = new bootstrap.Modal(document.getElementById('routeModal'));
+            modal.show();
+
+            // Re-initialize map when modal opens to fix rendering issues
+            setTimeout(() => {
+                map = new google.maps.Map(document.getElementById('map'), {
+                    zoom: 7,
+                    center: { lat: 20.5937, lng: 78.9629 } // Center of India
+                });
+                directionsRenderer.setMap(map);
+
+                const request = {
+                    origin: start,
+                    destination: end,
+                    travelMode: 'DRIVING'
+                };
+
+                directionsService.route(request, (result, status) => {
+                    if (status === 'OK') {
+                        directionsRenderer.setDirections(result);
+
+                        // remove previous markers
+                        clearRouteMarkers();
+
+                        // take the first route / leg
+                        const route = result.routes[0];
+                        if (!route || !route.legs || route.legs.length === 0) {
+                            return;
+                        }
+                        const leg = route.legs[0];
+
+                        // icon SVG for car (start) and flag (end)
+                  const carSvg = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+          <defs>
+            <filter id="s" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.35"/>
+            </filter>
+          </defs>
+          <g filter="url(#s)">
+            <path d="M6 36c1-6 6-14 10-14h32c4 0 9 8 10 14v8H6v-8z" fill="#4b0082" stroke="#310055" stroke-width="1.5" />
+            <rect x="16" y="24" width="12" height="6" rx="1.2" fill="#ffffff" opacity="0.95"/>
+            <rect x="36" y="24" width="10" height="6" rx="1.2" fill="#ffffff" opacity="0.95"/>
+            <circle cx="18" cy="46" r="4.5" fill="#111827"/>
+            <circle cx="46" cy="46" r="4.5" fill="#111827"/>
+            <circle cx="18" cy="46" r="2" fill="#9ca3af"/>
+            <circle cx="46" cy="46" r="2" fill="#9ca3af"/>
+          </g>
+        </svg>`);
+
+                        // create start marker (car) at leg.start_location
+                        const startMarker = new google.maps.Marker({
+                            position: leg.start_location,
+                            map: map,
+                            title: 'Start: ' + start,
+                            icon: {
+                                url: carSvg,
+                                scaledSize: new google.maps.Size(48, 48),
+                                anchor: new google.maps.Point(24, 24)
+                            }
+                        });
+                        routeMarkers.push(startMarker);
+
+                        // create end marker (flag) at leg.end_location
+                        const endMarker = new google.maps.Marker({
+                            position: leg.end_location,
+                            map: map,
+                            title: 'End: ' + end,
+                            icon: {
+                                url: flagSvg,
+                                scaledSize: new google.maps.Size(36, 36),
+                                anchor: new google.maps.Point(18, 36)
+                            }
+                        });
+                        routeMarkers.push(endMarker);
+
+                        // fit bounds to route
+                        const bounds = new google.maps.LatLngBounds();
+                        bounds.extend(leg.start_location);
+                        bounds.extend(leg.end_location);
+                        if (route.overview_path && route.overview_path.length) {
+                            route.overview_path.forEach(p => bounds.extend(p));
+                        }
+                        map.fitBounds(bounds);
+                    } else {
+                        alert('Directions request failed due to ' + status);
+                    }
+                });
+            }, 500);
+        }
+
     </script>
 </body>
 </html>

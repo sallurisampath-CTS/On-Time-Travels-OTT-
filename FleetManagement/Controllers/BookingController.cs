@@ -1,37 +1,35 @@
 ﻿using FleetManagement.Data;
+using FleetManagement.Models;
 using FleetManagement.Models.Identity;
+using FleetManagement.Models.Finance.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace FleetManagement.Controllers
 {
-    [Authorize] // Require authentication for all actions
+    [Authorize]
     public class BookingController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly FleetDbContext _context;
-        private readonly ILogger<BookingController> _logger;
 
-        public BookingController(
-            UserManager<ApplicationUser> userManager, 
-            FleetDbContext context,
-            ILogger<BookingController> logger)
+        public BookingController(UserManager<ApplicationUser> userManager, FleetDbContext context)
         {
             _userManager = userManager;
             _context = context;
-            _logger = logger;
         }
 
-        public async Task<IActionResult> Index() // Default landing page
+        public async Task<IActionResult> Index()
         {
             var user = await _userManager.GetUserAsync(User);
             ViewBag.UserFullName = user?.FullName ?? "Guest";
-            return View("booking"); // Returns booking.cshtml view
+            return View("booking");
         }
 
-        public async Task<IActionResult> booking() // Matches booking.cshtml
+        public async Task<IActionResult> booking()
         {
             var user = await _userManager.GetUserAsync(User);
             ViewBag.UserFullName = user?.FullName ?? "Guest";
@@ -44,17 +42,15 @@ namespace FleetManagement.Controllers
             var user = await _userManager.GetUserAsync(User);
             ViewBag.UserFullName = user?.FullName ?? "Guest";
 
-            // Store trip details in ViewBag to pass to the view
             ViewBag.Source = source;
             ViewBag.Destination = destination;
             ViewBag.StartDate = start_date.ToString("dd-MMM-yyyy");
             ViewBag.EndDate = end_date.ToString("dd-MMM-yyyy");
 
-            // Store in TempData to persist across redirects
             TempData["Source"] = source;
             TempData["Destination"] = destination;
-            TempData["StartDate"] = start_date.ToString("yyyy-MM-dd");
-            TempData["EndDate"] = end_date.ToString("yyyy-MM-dd");
+            TempData["StartDate"] = start_date.ToString("dd-MMM-yyyy");
+            TempData["EndDate"] = end_date.ToString("dd-MMM-yyyy");
 
             return View();
         }
@@ -62,117 +58,177 @@ namespace FleetManagement.Controllers
         [HttpGet]
         public async Task<IActionResult> trip_confirmation(int vehicleId, string source, string destination, string start_date, string end_date)
         {
+            // Set default values first to avoid null errors
+            ViewBag.VehicleId = vehicleId;
+            ViewBag.VehicleName = "Loading...";
+            ViewBag.Source = source ?? "Unknown";
+            ViewBag.Destination = destination ?? "Unknown";
+            ViewBag.StartDate = start_date ?? "N/A";
+            ViewBag.EndDate = end_date ?? "N/A";
+            ViewBag.Days = 0;
+            ViewBag.PricePerDay = 0;
+            ViewBag.Total = 0;
+
             try
             {
-                _logger.LogInformation($"trip_confirmation called with vehicleId: {vehicleId}, source: {source}, destination: {destination}, start_date: {start_date}, end_date: {end_date}");
-
-                // Validate inputs
-                if (vehicleId <= 0)
-                {
-                    _logger.LogWarning("Invalid vehicleId: {vehicleId}", vehicleId);
-                    TempData["ErrorMessage"] = "Invalid vehicle selection.";
-                    return RedirectToAction("booking");
-                }
-
-                if (string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(destination))
-                {
-                    _logger.LogWarning("Source or destination is empty");
-                    TempData["ErrorMessage"] = "Source and destination are required.";
-                    return RedirectToAction("booking");
-                }
-
-                // Fetch vehicle from database
                 var vehicle = await _context.Vehicles.FindAsync(vehicleId);
-
+                
                 if (vehicle == null)
                 {
-                    _logger.LogWarning("Vehicle not found for vehicleId: {vehicleId}", vehicleId);
-                    TempData["ErrorMessage"] = "Vehicle not found.";
-                    return RedirectToAction("booking");
+                    ViewBag.VehicleName = "Vehicle Not Found";
+                    return View();
                 }
 
-                _logger.LogInformation($"Vehicle found: {vehicle.Type}, Make: {vehicle.Make}, Model: {vehicle.Model}");
+                // Parse dates safely
+                DateTime startDate = DateTime.Now;
+                DateTime endDate = DateTime.Now;
 
-                // Parse dates - handle multiple formats
-                DateTime startDate;
-                DateTime endDate;
-
-                if (!DateTime.TryParse(start_date, out startDate))
+                if (!DateTime.TryParseExact(start_date, "dd-MMM-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out startDate))
                 {
-                    _logger.LogWarning("Invalid start date format: {start_date}", start_date);
-                    TempData["ErrorMessage"] = "Invalid start date format.";
-                    return RedirectToAction("booking");
+                    DateTime.TryParse(start_date, out startDate);
                 }
 
-                if (!DateTime.TryParse(end_date, out endDate))
+                if (!DateTime.TryParseExact(end_date, "dd-MMM-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out endDate))
                 {
-                    _logger.LogWarning("Invalid end date format: {end_date}", end_date);
-                    TempData["ErrorMessage"] = "Invalid end date format.";
-                    return RedirectToAction("booking");
+                    DateTime.TryParse(end_date, out endDate);
                 }
 
-                // Calculate number of days
-                int numberOfDays = (endDate - startDate).Days + 1; // +1 to include both start and end day
+                int days = Math.Max(1, (endDate - startDate).Days + 1);
+                decimal total = vehicle.PricePerDay * days;
 
-                if (numberOfDays <= 0)
-                {
-                    _logger.LogWarning("Invalid date range: start={startDate}, end={endDate}", startDate, endDate);
-                    TempData["ErrorMessage"] = "End date must be after start date.";
-                    return RedirectToAction("booking");
-                }
-
-                // Calculate total amount
-                decimal pricePerDay = vehicle.PricePerDay;
-                decimal subtotal = pricePerDay * numberOfDays;
-                decimal tax = subtotal * 0.18m;     // 18% GST
-                decimal totalAmount = subtotal + tax;
-
-                _logger.LogInformation($"Calculation: {numberOfDays} days × ₹{pricePerDay} = ₹{subtotal} + tax ₹{tax} = ₹{totalAmount}");
-
-                // Build vehicle name safely
-                string vehicleName = !string.IsNullOrWhiteSpace(vehicle.Make) && !string.IsNullOrWhiteSpace(vehicle.Model)
-                    ? $"{vehicle.Make} {vehicle.Model}"
-                    : vehicle.Type ?? "Unknown Vehicle";
-
-                // Pass data to view
+                // Update ViewBag with real data
                 ViewBag.VehicleId = vehicleId;
-                ViewBag.VehicleName = vehicleName;
-                ViewBag.VehicleType = vehicle.Type ?? "Unknown";
-                ViewBag.VehicleImage = vehicle.ImagePath ?? "/assets/sedan.jpg";
-                ViewBag.RegistrationNumber = vehicle.RegistrationNumber ?? "N/A";
+                ViewBag.VehicleName = $"{vehicle.Make} {vehicle.Model}";
                 ViewBag.Source = source;
                 ViewBag.Destination = destination;
                 ViewBag.StartDate = startDate.ToString("dd-MMM-yyyy");
                 ViewBag.EndDate = endDate.ToString("dd-MMM-yyyy");
-                ViewBag.NumberOfDays = numberOfDays;
-                ViewBag.PricePerDay = pricePerDay;
-                ViewBag.Subtotal = subtotal;
-                ViewBag.Tax = tax;
-                ViewBag.TotalAmount = totalAmount;
+                ViewBag.Days = days;
+                ViewBag.PricePerDay = vehicle.PricePerDay;
+                ViewBag.Total = total;
 
                 // Store in TempData for payment page
                 TempData["VehicleId"] = vehicleId;
-                TempData["TotalAmount"] = totalAmount;
-                TempData["StartDate"] = startDate.ToString("yyyy-MM-dd");
-                TempData["EndDate"] = endDate.ToString("yyyy-MM-dd");
                 TempData["Source"] = source;
                 TempData["Destination"] = destination;
+                TempData["StartDate"] = startDate.ToString("yyyy-MM-dd");
+                TempData["EndDate"] = endDate.ToString("yyyy-MM-dd");
 
-                _logger.LogInformation("Returning trip_confirmation view");
                 return View();
             }
-            catch (Exception ex)
+            catch
             {
-                // Log the FULL exception with stack trace
-                _logger.LogError(ex, "Error in trip_confirmation: {Message}", ex.Message);
-                TempData["ErrorMessage"] = $"An error occurred: {ex.Message}. Please try again.";
-                return RedirectToAction("booking");
+                ViewBag.VehicleName = "Error Loading Vehicle";
+                return View();
             }
         }
 
-        public IActionResult payment()
+        [HttpGet]
+        public IActionResult payment(decimal amount)
         {
+            // Keep TempData values so they survive to ProcessPayment
+            TempData.Keep("VehicleId");
+            TempData.Keep("Source");
+            TempData.Keep("Destination");
+            TempData.Keep("StartDate");
+            TempData.Keep("EndDate");
+            
+            ViewBag.Amount = amount;
             return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ProcessPayment(
+            decimal amount, 
+            string paymentMethod, 
+            int? vehicleId,
+            string source, 
+            string destination, 
+            string startDate, 
+            string endDate)
+        {
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+                if (user == null)
+                {
+                    TempData["ErrorMessage"] = "Please login first.";
+                    return RedirectToAction("Login", "Account");
+                }
+
+                var customer = await _context.Customers
+                    .FirstOrDefaultAsync(c => c.UserId == user.Id);
+
+                if (customer == null)
+                {
+                    TempData["ErrorMessage"] = "Customer profile not found.";
+                    return RedirectToAction("booking");
+                }
+
+                if (!vehicleId.HasValue || vehicleId.Value <= 0)
+                {
+                    TempData["ErrorMessage"] = "Invalid vehicle selection.";
+                    return RedirectToAction("booking");
+                }
+
+                if (string.IsNullOrWhiteSpace(startDate) || string.IsNullOrWhiteSpace(endDate))
+                {
+                    TempData["ErrorMessage"] = "Invalid dates.";
+                    return RedirectToAction("booking");
+                }
+
+                if (!DateTime.TryParse(startDate, out DateTime startDateParsed))
+                {
+                    TempData["ErrorMessage"] = "Invalid start date format.";
+                    return RedirectToAction("booking");
+                }
+
+                if (!DateTime.TryParse(endDate, out DateTime endDateParsed))
+                {
+                    TempData["ErrorMessage"] = "Invalid end date format.";
+                    return RedirectToAction("booking");
+                }
+
+                // ✅ Create booking WITHOUT driver - manager will assign later
+                var booking = new Booking
+                {
+                    CustomerID = customer.CustomerID,
+                    VehicleID = vehicleId.Value,
+                    DriverID = null, // ✅ No driver yet - manager assigns
+                    StartDate = startDateParsed,
+                    EndDate = endDateParsed,
+                    Source = source ?? "N/A",
+                    Destination = destination ?? "N/A",
+                    TotalFare = amount,
+                    Status = "Pending", // ✅ Pending until manager assigns driver
+                    CreatedAt = DateTime.Now
+                };
+
+                _context.Bookings.Add(booking);
+                await _context.SaveChangesAsync();
+
+                var payment = new Payment
+                {
+                    BookingID = booking.BookingID,
+                    Amount = amount,
+                    PaidAt = DateTime.Now,
+                    Method = paymentMethod ?? "Card",
+                    PaymentStatus = "Completed"
+                };
+
+                _context.Payments.Add(payment);
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = $"✅ Payment successful! Booking ID: {booking.BookingID}. Manager will assign a driver soon.";
+                return RedirectToAction("past_trips");
+            }
+            catch (Exception ex)
+            {
+                var innerMessage = ex.InnerException?.Message ?? ex.Message;
+                TempData["ErrorMessage"] = $"❌ Payment failed: {innerMessage}";
+                return RedirectToAction("booking");
+            }
         }
 
         public async Task<IActionResult> past_trips()
@@ -190,7 +246,7 @@ namespace FleetManagement.Controllers
             {
                 ViewBag.UserFullName = user.FullName;
                 ViewBag.Message = "Customer profile not found.";
-                return View(new List<Models.Booking>());
+                return View(new List<Booking>());
             }
 
             var bookings = await _context.Bookings
@@ -202,6 +258,12 @@ namespace FleetManagement.Controllers
                 .ToListAsync();
 
             ViewBag.UserFullName = user.FullName;
+            
+            if (TempData["SuccessMessage"] != null)
+            {
+                ViewBag.SuccessMessage = TempData["SuccessMessage"];
+            }
+
             return View(bookings);
         }
 
@@ -235,6 +297,19 @@ namespace FleetManagement.Controllers
 
             if (booking.Status == "Pending" || booking.Status == "Confirmed")
             {
+                // If a driver was already assigned, release the driver for future assignments
+                if (booking.DriverID.HasValue)
+                {
+                    var driver = await _context.Drivers.FindAsync(booking.DriverID.Value);
+                    if (driver != null)
+                    {
+                        driver.Status = DriverStatus.Available;
+                    }
+
+                    // Unassign driver so manager can reassign driver to another booking later
+                    booking.DriverID = null;
+                }
+
                 booking.Status = "Cancelled";
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "Booking cancelled successfully.";

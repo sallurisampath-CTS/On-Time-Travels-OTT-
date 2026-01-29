@@ -63,10 +63,16 @@
             {
                 foreach (var vehicle in Model)
                 {
+                    var imgSrc = string.IsNullOrWhiteSpace(vehicle.ImagePath)
+                        ? Url.Content("~/assets/van.jpg")
+                        : (vehicle.ImagePath.StartsWith("http", System.StringComparison.OrdinalIgnoreCase)
+                            ? vehicle.ImagePath
+                            : Url.Content(vehicle.ImagePath.StartsWith("~") ? vehicle.ImagePath : "~/" + vehicle.ImagePath.TrimStart('/')));
+
                     <div class="card vehicle-card">
                         <div class="row g-0">
                             <div class="col-md-4 col-sm-12 vehicle-image-container">
-                                <img src="~/assets/van.jpg" alt="@vehicle.Type">
+                                <img src="@imgSrc" alt="@vehicle.Type" class="img-fluid w-100" />
                             </div>
                             <div class="col-md-5 col-sm-8">
                                 <div class="card-body py-3">

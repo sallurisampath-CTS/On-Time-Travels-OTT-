@@ -7,11 +7,18 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<Folder Include="Views\Maintenance\" />
-		<Folder Include="Views\Fuel\" />
+	  <Compile Remove="Views\Fuel\**" />
+	  <Compile Remove="Views\Maintenance\**" />
+	  <Content Remove="Views\Fuel\**" />
+	  <Content Remove="Views\Maintenance\**" />
+	  <EmbeddedResource Remove="Views\Fuel\**" />
+	  <EmbeddedResource Remove="Views\Maintenance\**" />
+	  <None Remove="Views\Fuel\**" />
+	  <None Remove="Views\Maintenance\**" />
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.0" />
 		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.10" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.11" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.11">
@@ -25,6 +32,7 @@
 		</PackageReference>
 		<PackageReference Include="Microsoft.Identity.Web" Version="3.6.0" />
 		<PackageReference Include="Microsoft.Identity.Web.UI" Version="3.6.0" />
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.0" />
 	</ItemGroup>
 
 </Project>

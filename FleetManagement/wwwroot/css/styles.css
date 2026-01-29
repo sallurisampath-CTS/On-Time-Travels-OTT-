@@ -33,14 +33,49 @@ body {
     align-items: center;
 }
 
+/* Logo updated to include SVG + text (OTT = On Time Travels) */
 .logo {
-    font-size: 1.5em;
-    font-weight: 700;
-    color: #ffc107; /* Yellow Accent color */
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    /* remove default anchor underline and inherit header color */
+    text-decoration: none;
+    color: inherit;
 }
 
+/* Ensure no underline on any link state for the logo (accessible focus preserved) */
+.logo:link,
+.logo:visited,
+.logo:hover,
+.logo:active {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Keep a visible focus ring for keyboard users while not showing an underline */
+.logo:focus {
+    outline: 3px solid rgba(255, 193, 7, 0.16);
+    outline-offset: 3px;
+}
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+    color: #ffc107;
+    font-size: 1.5em;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* Backwards-compatible single-line logo text (if SVG replaced by image) */
+.logo-img {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* Existing navigation styles */
 .main-nav ul {
     list-style: none;
     display: flex;
@@ -172,4 +207,62 @@ body {
     .custom-carousel-height .carousel-item img {
         height: 300px;
     }
+
+    .logo-text {
+        display: none; /* save space on small screens - only show the mark */
+    }
+}
+
+/* --- 🌐 OTT Specific Styles --- */
+
+/* Utility Main Section */
+.utility-main {
+    padding: 60px 0;
+}
+
+.utility-header {
+    background-color: #f4f4f4;
+    padding: 40px 20px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.feature-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.card-title {
+    color: #4b0082;
+    font-weight: 600;
+}
+
+.card-text {
+    color: #555;
+}
+
+/* --- 💡 Cards for Features & OTT-specific Values --- */
+.card {
+    transition: transform 0.3s, box-shadow 0.3s;
+    border: none;
+    border-radius: 10px;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* Call to Action Button on Utility Page */
+.btn-primary {
+    background-color: #4b0082;
+    border-color: #4b0082;
+    transition: background-color 0.3s, transform 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: #ffc107;
+    color: #4b0082;
+    transform: translateY(-2px);
 }

@@ -1,7 +1,5 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+    Layout = "_Layout";
 }
 
 <main class="utility-main">
@@ -19,24 +17,31 @@
             <div class="col-lg-7">
                 <div class="card contact-card p-4">
                     <h2 class="mb-4" style="color: #4b0082;">Send Us A Message</h2>
-                    <form>
+                    
+                    <div id="alertContainer"></div>
+                    
+                    <form id="contactForm">
+                        @Html.AntiForgeryToken()
                         <div class="mb-3">
                             <label for="contact-name" class="form-label">Full Name</label>
-                            <input type="text" class="form-control" id="contact-name" required>
+                            <input type="text" class="form-control" id="contact-name" name="fullName" required>
                         </div>
                         <div class="mb-3">
                             <label for="contact-email" class="form-label">Email Address</label>
-                            <input type="email" class="form-control" id="contact-email" required>
+                            <input type="email" class="form-control" id="contact-email" name="email" required>
                         </div>
                         <div class="mb-3">
                             <label for="contact-subject" class="form-label">Subject (e.g., Booking Inquiry, Technical Support)</label>
-                            <input type="text" class="form-control" id="contact-subject">
+                            <input type="text" class="form-control" id="contact-subject" name="subject">
                         </div>
                         <div class="mb-3">
                             <label for="contact-message" class="form-label">Your Message</label>
-                            <textarea class="form-control" id="contact-message" rows="5" required></textarea>
+                            <textarea class="form-control" id="contact-message" name="message" rows="5" required></textarea>
                         </div>
-                        <button type="submit" class="btn contact-btn text-white fw-bold w-100">Submit Inquiry</button>
+                        <button type="submit" class="btn contact-btn text-white fw-bold w-100" id="submitBtn">
+                            <span id="btnText">Submit Inquiry</span>
+                            <span id="btnSpinner" class="spinner-border spinner-border-sm d-none ms-2"></span>
+                        </button>
                     </form>
                 </div>
             </div>
@@ -65,7 +70,7 @@
                         <i class="fas fa-envelope me-3"></i>
                         <div>
                             <p class="mb-0 fw-bold">Email:</p>
-                            <p class="mb-0">support@fleetmanagementsys.com</p>
+                            <p class="mb-0">support@ontimetravels.com</p>
                         </div>
                     </div>
 
@@ -80,4 +85,65 @@
     </section>
 
 </main>
+
+@section Scripts {
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnSpinner = document.getElementById('btnSpinner');
+            const alertContainer = document.getElementById('alertContainer');
+            
+            // Disable button and show spinner
+            submitBtn.disabled = true;
+            btnText.textContent = 'Sending...';
+            btnSpinner.classList.remove('d-none');
+            
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('@Url.Action("SubmitContact", "Contact")', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alertContainer.innerHTML = `
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>
+                            ${result.message}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    `;
+                    this.reset();
+                } else {
+                    alertContainer.innerHTML = `
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            ${result.message}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        An error occurred. Please try again later.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+            } finally {
+                // Re-enable button and hide spinner
+                submitBtn.disabled = false;
+                btnText.textContent = 'Submit Inquiry';
+                btnSpinner.classList.add('d-none');
+            }
+        });
+    </script>
+}
 

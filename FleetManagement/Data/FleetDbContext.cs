@@ -1,5 +1,6 @@
 ﻿using FleetManagement.Models;
 using FleetManagement.Models.Identity;
+using FleetManagement.Models.Support;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,6 +19,8 @@ namespace FleetManagement.Data
         public DbSet<Payment> Payments { get; set; }
         public DbSet<FuelLog> FuelLogs { get; set; }
         public DbSet<MaintenanceRequest> MaintenanceRequests { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
+        public DbSet<ContactMessage> ContactMessages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

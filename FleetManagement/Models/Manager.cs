@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using FleetManagement.Models.Finance.Enums;
 using FleetManagement.Models.Identity;
 
 namespace FleetManagement.Models 
@@ -14,8 +13,5 @@ namespace FleetManagement.Models
         
         [ForeignKey("UserId")]
         public virtual ApplicationUser User { get; set; } = default!;
-
-        // Manager role (Operations or Maintenance)
-        public ManagerRole Role { get; set; } = ManagerRole.Operations;
     }
 }

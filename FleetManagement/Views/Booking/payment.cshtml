@@ -1,19 +1,24 @@
 ﻿@{
     Layout = null;
+    // Extract TempData once at the top
+    var vehicleId = TempData.Peek("VehicleId");
+    var source = TempData.Peek("Source");
+    var destination = TempData.Peek("Destination");
+    var startDate = TempData.Peek("StartDate");
+    var endDate = TempData.Peek("EndDate");
 }
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Secure Checkout | Fleet Management</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Secure Checkout | On Time Travels (OTT)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
     <style>
         :root {
             --primary-color: #4b0082;
             --secondary-color: #6c757d;
-            --success-color: #28a745;
         }
 
         body {
@@ -34,7 +39,6 @@
             overflow: hidden;
         }
 
-        /* Left Sidebar */
         .methods-sidebar {
             background: #f8f9fa;
             padding: 30px;
@@ -50,23 +54,22 @@
             border-radius: 12px;
             transition: 0.3s;
             background: white;
+            display: flex;
+            align-items: center;
         }
 
-            .nav-pills .nav-link.active {
-                background-color: #f8f0ff;
-                border-color: var(--primary-color);
-                color: var(--primary-color);
-                box-shadow: 0 4px 10px rgba(75, 0, 130, 0.1);
-            }
+        .nav-pills .nav-link.active {
+            background-color: #f8f0ff;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
 
-        /* Card Visual */
         .card-visual {
             background: linear-gradient(135deg, #4b0082 0%, #22003d 100%);
             color: white;
             border-radius: 15px;
             padding: 25px;
             margin-bottom: 25px;
-            position: relative;
         }
 
         .card-chip {
@@ -77,234 +80,234 @@
             margin-bottom: 20px;
         }
 
-        /* UPI QR Style */
-        .qr-container {
-            border: 2px dashed #ddd;
-            padding: 20px;
-            border-radius: 15px;
-            text-align: center;
-            background: #fff;
-        }
-
-        .qr-placeholder {
-            width: 180px;
-            height: 180px;
-            background: #eee;
-            margin: 0 auto 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Bank Grid */
-        .bank-item {
-            border: 1px solid #eee;
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-            .bank-item:hover {
-                border-color: var(--primary-color);
-                background: #f8f0ff;
-            }
-
-            .bank-item i {
-                font-size: 1.5rem;
-                margin-bottom: 5px;
-                color: var(--primary-color);
-            }
-
         .btn-pay {
             background-color: var(--primary-color);
             border: none;
             border-radius: 12px;
             padding: 16px;
             font-weight: bold;
-            transition: 0.3s;
         }
 
-            .btn-pay:hover {
-                background-color: #3a0066;
-                transform: translateY(-2px);
-                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            }
+        .btn-pay:hover {
+            background-color: #3a0066;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .amount-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .amount-display .amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
     <div class="container checkout-container">
-        <form id="paymentForm" class="payment-card">
+        <form asp-controller="Booking" asp-action="ProcessPayment" method="post" class="payment-card" id="paymentForm" novalidate>
+            @Html.AntiForgeryToken()
+
+            @* All booking data in ONE place *@
+            <input type="hidden" name="amount" value="@ViewBag.Amount" />
+            <input type="hidden" name="vehicleId" value="@vehicleId" />
+            <input type="hidden" name="source" value="@source" />
+            <input type="hidden" name="destination" value="@destination" />
+            <input type="hidden" name="startDate" value="@startDate" />
+            <input type="hidden" name="endDate" value="@endDate" />
+            <input type="hidden" name="paymentMethod" id="selectedPaymentMethod" value="Card" />
+
             <div class="row g-0">
                 <div class="col-lg-4 methods-sidebar">
-                    <div class="mb-5">
-                        <h5 class="fw-bold text-dark">FleetPay</h5>
+                    <div class="mb-4">
+                        <h5 class="fw-bold text-dark">OTT Pay</h5>
                         <p class="small text-muted">Secure Payment Gateway</p>
                     </div>
 
-                    <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist">
-                        <button class="nav-link active" id="pill-card" data-bs-toggle="pill" data-bs-target="#content-card" type="button" onclick="setPaymentMethod('card')">
-                            <i class="fas fa-credit-card me-3"></i>Debit / Credit Card
-                        </button>
-                        <button class="nav-link" id="pill-upi" data-bs-toggle="pill" data-bs-target="#content-upi" type="button" onclick="setPaymentMethod('upi')">
-                            <i class="fas fa-mobile-alt me-3"></i>UPI / QR Code
-                        </button>
-                        <button class="nav-link" id="pill-net" data-bs-toggle="pill" data-bs-target="#content-net" type="button" onclick="setPaymentMethod('net')">
-                            <i class="fas fa-university me-3"></i>Net Banking
-                        </button>
+                    <div class="amount-display">
+                        <div class="label">Total Amount</div>
+                        <div class="amount">₹@ViewBag.Amount</div>
                     </div>
 
-                    <div class="mt-auto pt-5 mb-5">
-                        <p class="small text-muted mb-1">Total Amount</p>
-                        <h3 class="fw-bold text-dark" id="display-price">₹ 0.00</h3>
+                    <div class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
+                        <a class="nav-link active" id="tab-card" data-bs-toggle="pill" href="#content-card" role="tab" aria-controls="content-card" aria-selected="true" data-method="Card">
+                            <i class="fas fa-credit-card me-3"></i>Card
+                        </a>
+
+                        <a class="nav-link" id="tab-upi" data-bs-toggle="pill" href="#content-upi" role="tab" aria-controls="content-upi" aria-selected="false" data-method="UPI">
+                            <i class="fas fa-mobile-alt me-3"></i>UPI
+                        </a>
+
+                        <a class="nav-link" id="tab-cash" data-bs-toggle="pill" href="#content-cash" role="tab" aria-controls="content-cash" aria-selected="false" data-method="Cash">
+                            <i class="fas fa-money-bill-wave me-3"></i>Cash
+                        </a>
                     </div>
-                    <a asp-controller="Booking" asp-action="vehicle_selection"
-                       class="btn w-100 mb-3 text-white shadow-sm btn-secondary">
+
+                    <a href="/Booking/booking" class="btn w-100 mt-4 btn-secondary">
                         <i class="fas fa-arrow-left me-2"></i> Back
                     </a>
-                    
                 </div>
 
                 <div class="col-lg-8 p-4 p-md-5">
-                    <div class="tab-content" id="v-pills-tabContent">
-                        <div class="tab-pane fade show active" id="content-card">
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="content-card" role="tabpanel" aria-labelledby="tab-card">
                             <h4 class="fw-bold mb-4">Card Details</h4>
                             <div class="card-visual shadow">
-                                <div class="card-number mb-3 fs-4 tracking-widest" id="card-num-display">**** **** **** ****</div>
-                                <div class="d-flex justify-content-between">
-                                    <div><small class="opacity-75 d-block small">HOLDER NAME</small><span id="card-name-display">YOUR NAME</span></div>
-                                    <div><small class="opacity-75 d-block small">EXPIRES</small><span>MM/YY</span></div>
-                                </div>
+                                <div class="card-chip"></div>
+                                <div class="mb-3 fs-5">**** **** **** ****</div>
                             </div>
+
                             <div class="mb-3">
-                                <label class="form-label small fw-bold text-muted">CARD NUMBER</label>
-                                <input type="text" class="form-control form-control-lg" id="cardNum" placeholder="1234 5678 9101 1121">
+                                <label class="form-label">Card Number</label>
+                                <input type="text" name="cardNumber" id="cardNumber" class="form-control form-control-lg" placeholder="Enter your card number here!" inputmode="numeric" pattern="\d{12,19}" maxlength="19" minlength="12" autocomplete="off" />
+                                <div class="form-text">Digits only (12–19 characters).</div>
                             </div>
+
                             <div class="row">
-                                <div class="col-7 mb-4">
-                                    <label class="form-label small fw-bold text-muted">EXPIRY DATE</label>
-                                    <input type="text" class="form-control" placeholder="MM/YY">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Expiry Month</label>
+                                    <input type="text" name="cardExpiryMonth" id="cardExpiryMonth" class="form-control" placeholder="MM" pattern="^(0[1-9]|1[0-2])$" maxlength="2" inputmode="numeric" />
                                 </div>
-                                <div class="col-5 mb-4">
-                                    <label class="form-label small fw-bold text-muted">CVV</label>
-                                    <input type="password" class="form-control" placeholder="***" maxlength="3">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Expiry Year (YY)</label>
+                                    <input type="text" name="cardExpiryYear" id="cardExpiryYear" class="form-control" placeholder="YY" pattern="^\d{2}$" maxlength="2" inputmode="numeric" />
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="tab-pane fade" id="content-upi">
-                            <h4 class="fw-bold mb-4">UPI Payment</h4>
-                            <div class="qr-container mb-4">
-                                <i class="fas fa-qrcode fa-5x text-primary"></i>
-                                <p class="small text-muted mt-2">Scan QR with Any App</p>
-                            </div>
-                            <div class="text-center mb-3 text-muted">OR</div>
                             <div class="mb-3">
-                                <label class="form-label small fw-bold text-muted">ENTER UPI ID</label>
-                                <input type="text" class="form-control form-control-lg" id="upiId" placeholder="username@@bank">
+                                <label class="form-label">CVV</label>
+                                <input type="password" name="cardCvv" id="cardCvv" class="form-control" placeholder="XXX" inputmode="numeric" pattern="\d{3,4}" maxlength="4" autocomplete="off" />
+                                <div class="form-text">3 or 4 digit CVV required for card payments.</div>
                             </div>
                         </div>
 
-                        <div class="tab-pane fade" id="content-net">
-                            <h4 class="fw-bold mb-4">Popular Banks</h4>
-                            <div class="row g-3">
-                                <div class="col-4"><div class="bank-item" onclick="selectBank(this)">SBI</div></div>
-                                <div class="col-4"><div class="bank-item" onclick="selectBank(this)">HDFC</div></div>
-                                <div class="col-4"><div class="bank-item" onclick="selectBank(this)">ICICI</div></div>
-                                <div class="col-4"><div class="bank-item" onclick="selectBank(this)">AXIS</div></div>
-                                <div class="col-4"><div class="bank-item" onclick="selectBank(this)">PNB</div></div>
-                                <div class="col-4"><div class="bank-item" onclick="selectBank(this)">BOB</div></div>
+                        <div class="tab-pane fade" id="content-upi" role="tabpanel" aria-labelledby="tab-upi">
+                            <h4 class="fw-bold mb-4">UPI Payment</h4>
+                            <div class="mb-3">
+                                <label class="form-label">UPI ID</label>
+                                <input type="text" name="upiId" id="upiId" class="form-control form-control-lg" placeholder="username@upi" maxlength="20" />
+                                <div class="form-text">Enter your UPI id (max 20 chars)</div>
                             </div>
-                            <input type="hidden" id="selectedBank">
+                        </div>
+
+                        <div class="tab-pane fade" id="content-cash" role="tabpanel" aria-labelledby="tab-cash">
+                            <h4 class="fw-bold mb-4">Cash on Pickup</h4>
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Pay ₹@ViewBag.Amount in cash when picking up the vehicle.
+                            </div>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-pay w-100 mt-4">PAY SECURELY</button>
-                    <div class="text-center mt-3">
-                        <small class="text-muted"><i class="fas fa-lock me-1"></i> SSL Encrypted 256-bit Connection</small>
-                    </div>
+                    <button type="submit" class="btn btn-pay text-white w-100 mt-4" id="payButton">
+                        <i class="fas fa-shield-alt me-2"></i>PAY SECURELY ₹@ViewBag.Amount
+                    </button>
                 </div>
             </div>
         </form>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-        let currentMethod = 'card';
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const price = urlParams.get('price');
-            document.getElementById('display-price').textContent = "₹ " + (price ? parseFloat(price).toLocaleString('en-IN') : "0.00");
-
-            const paymentForm = document.getElementById('paymentForm');
-            paymentForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                if (validateFields()) {
-                    confirmAndPay();
-                }
-            });
-        });
-
-        function setPaymentMethod(method) {
-            currentMethod = method;
-        }
-
-        function selectBank(element) {
-            document.querySelectorAll('.bank-item').forEach(b => b.classList.remove('active'));
-            element.classList.add('active');
-            document.getElementById('selectedBank').value = element.innerText;
-        }
-
-        function validateFields() {
-            if (currentMethod === 'card') {
-                if (document.getElementById('cardNum').value.length < 12) {
-                    Swal.fire('Validation', 'Please enter a valid card number', 'warning');
-                    return false;
-                }
-            } else if (currentMethod === 'upi') {
-                // In JS strings, we use single 
-                if (!document.getElementById('upiId').value.includes('@@')) {
-                    Swal.fire('Validation', 'Please enter a valid UPI ID (e.g. name@@upi)', 'warning');
-                    return false;
-                }
-            } else if (currentMethod === 'net') {
-                if (!document.getElementById('selectedBank').value) {
-                    Swal.fire('Validation', 'Please select a bank', 'warning');
-                    return false;
-                }
+        (function () {
+            // Helper: allow only digits and limit length
+            function allowDigitsOnly(el, maxLen) {
+                if (!el) return;
+                el.addEventListener('input', function () {
+                    const start = el.selectionStart;
+                    const filtered = el.value.replace(/\D/g, '');
+                    el.value = filtered.slice(0, maxLen);
+                    // try to restore caret reasonably
+                    el.selectionStart = el.selectionEnd = Math.min(start, el.value.length);
+                });
             }
-            return true;
-        }
 
-        function confirmAndPay() {
-            Swal.fire({
-                title: 'Payment Successful!',
-                text: 'Your trip has been confirmed.',
-                icon: 'success',
-                confirmButtonColor: '#4b0082'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const newTrip = {
-                        id: 'BK' + Date.now().toString().slice(-6),
-                        source: urlParams.get('source'),
-                        destination: urlParams.get('destination'),
-                        startDate: urlParams.get('start_date'),
-                        endDate: urlParams.get('end_date'),
-                        vehicleType: urlParams.get('vehicle_type'),
-                        price: urlParams.get('price'),
-                        status: 'Upcoming'
-                    };
-                    const existingTrips = JSON.parse(localStorage.getItem('userTrips') || '[]');
-                    existingTrips.push(newTrip);
-                    localStorage.setItem('userTrips', JSON.stringify(existingTrips));
-                    window.location.href = '/Booking/past_trips';
+            // Update payment method and toggle required fields when tab changes
+            var tabLinks = document.querySelectorAll('[data-bs-toggle="pill"]');
+            var selectedInput = document.getElementById('selectedPaymentMethod');
+
+            function setRequiredForMethod(method) {
+                // Card fields
+                var cardNumber = document.getElementById('cardNumber');
+                var cardExpiryMonth = document.getElementById('cardExpiryMonth');
+                var cardExpiryYear = document.getElementById('cardExpiryYear');
+                var cardCvv = document.getElementById('cardCvv');
+
+                // UPI
+                var upi = document.getElementById('upiId');
+
+                if (method === 'Card') {
+                    if (cardNumber) { cardNumber.required = true; }
+                    if (cardExpiryMonth) { cardExpiryMonth.required = true; }
+                    if (cardExpiryYear) { cardExpiryYear.required = true; }
+                    if (cardCvv) { cardCvv.required = true; }
+
+                    if (upi) { upi.required = false; }
+                } else if (method === 'UPI') {
+                    if (cardNumber) { cardNumber.required = false; }
+                    if (cardExpiryMonth) { cardExpiryMonth.required = false; }
+                    if (cardExpiryYear) { cardExpiryYear.required = false; }
+                    if (cardCvv) { cardCvv.required = false; }
+
+                    if (upi) { upi.required = true; }
+                } else { // Cash
+                    if (cardNumber) { cardNumber.required = false; }
+                    if (cardExpiryMonth) { cardExpiryMonth.required = false; }
+                    if (cardExpiryYear) { cardExpiryYear.required = false; }
+                    if (cardCvv) { cardCvv.required = false; }
+                    if (upi) { upi.required = false; }
                 }
+
+                // update hidden method value
+                selectedInput.value = method;
+            }
+
+            // initialize required state to Card
+            setRequiredForMethod('Card');
+
+            tabLinks.forEach(function (link) {
+                link.addEventListener('shown.bs.tab', function (e) {
+                    var method = e.target.getAttribute('data-method') || 'Card';
+                    setRequiredForMethod(method);
+                });
+
+                // also update when clicking (for older browsers)
+                link.addEventListener('click', function (ev) {
+                    var method = ev.currentTarget.getAttribute('data-method') || 'Card';
+                    selectedInput.value = method;
+                });
             });
-        }
+
+            // Enforce numeric-only behavior
+            allowDigitsOnly(document.getElementById('cardNumber'), 19);
+            allowDigitsOnly(document.getElementById('cardCvv'), 4);
+            allowDigitsOnly(document.getElementById('cardExpiryMonth'), 2);
+            allowDigitsOnly(document.getElementById('cardExpiryYear'), 2);
+
+            // Form submit: rely on browser validation. When valid, user expects booking confirmed.
+            var form = document.getElementById('paymentForm');
+            form.addEventListener('submit', function (ev) {
+                // trigger built-in validation
+                if (!form.checkValidity()) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    form.classList.add('was-validated');
+                    // Optionally scroll to first invalid
+                    var firstInvalid = form.querySelector(':invalid');
+                    if (firstInvalid) firstInvalid.focus();
+                } else {
+                    // allow submit: server will create booking & payment and redirect to past_trips with success message
+                    var btn = document.getElementById('payButton');
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-pulse me-2"></i>Processing...';
+                }
+            }, false);
+        })();
     </script>
 </body>
 </html>
